@@ -1,0 +1,4 @@
+address,incident_id,source_url,reason
+0x50be13b54f3eebbe415d20250598d81280e56772,phemex_2025_01_23,https://research.blockscope.co/the-phemex-heist-multichain-innovation-or-securit/ethereum,victim (Phemex hot wallet); used as the check source only
+0xc49b5e5b9da66b9126c1a62e9761e6b2147de3e1,infini_2025_02_24,https://rekt.news/infini-rekt,"role holder / deployer of 0x9a79 per Rekt; no transfer > 1 unit of ETH/USDC/USDT/DAI/WETH in or out on 2025-02-23..25, so no stolen value to trace from it"
+0x9a79f4105a4e1a050ba0b42f25351d394fa7e1dc,infini_2025_02_24,https://rekt.news/infini-rekt,"drained Infini contract (victim side): it redeemed 49.6M USDC from Morpho vault addresses 0xe0e83f21 and 0x7fa9f82f then sent it out; seeding it would taint Infini's own vault flows"

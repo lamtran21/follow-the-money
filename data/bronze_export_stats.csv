@@ -1,0 +1,5 @@
+utc,label,query_job,extract_job,estimate_gb,billed_gb,query_s,extract_s,rows,table_gb,files,uri
+2026-12-08T20:49:58,w1_bronze_edges_2025-01,2785bbf2-ef21-4b48-a1f9-b5038c2c4a77,17b5f059-264d-4dd8-aafe-3a35ad98db34,60.687,60.229,10,13,52544477,12.174,196,gs://ftm-aml-2ca76245/bronze/eth_value_edges/month=2025-01/part-*.parquet
+2026-12-08T20:50:59,w1_bronze_edges_2025-02,ad30b4ee-0ddd-416c-b71a-ed3608a16075,1d8c57f1-fb34-4651-9cef-479c745825f5,62.283,61.817,13,22,50053957,11.645,187,gs://ftm-aml-2ca76245/bronze/eth_value_edges/month=2025-02/part-*.parquet
+2026-12-08T20:51:30,w1_bronze_edges_2025-03,3aef17e0-cf5b-4bf0-a8a4-4dd230f9f55c,6086dd3e-3c63-47d5-9ab0-e1ef984ef3ba,79.165,78.700,10,20,51779544,12.061,194,gs://ftm-aml-2ca76245/bronze/eth_value_edges/month=2025-03/part-*.parquet
+2026-12-08T20:51:58,w1_bronze_contracts,e218ea41-905b-44da-9007-0e67bec03c5b,9c19c174-c73b-4982-96ba-6f41ea23c074,5.859,5.859,9,18,109964621,5.828,176,gs://ftm-aml-2ca76245/bronze/contracts/part-*.parquet

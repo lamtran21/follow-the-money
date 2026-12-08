@@ -11,3 +11,7 @@ spark-warehouse/
 metastore_db/
 *.log
 slides/build/node_modules/
+
+# Aura credential downloads
+Neo4j-*.txt
+*credentials*.txt

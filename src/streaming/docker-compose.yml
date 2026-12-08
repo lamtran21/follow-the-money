@@ -1,7 +1,8 @@
 # Single-node Redpanda (Kafka API) + Redpanda Console for local dev.
 #   Kafka API from host:  localhost:19092
 #   Console UI:           http://localhost:8080
-# Topic eth.transfers is created by the one-shot `init-topics` service.
+# Topics eth.transfers and eth.transfers.replay are created by the one-shot `init-topics` service.
+# MongoDB is the W5 container ftm-atlas on the host (port 27017), reached as host.docker.internal.
 name: aml-streaming
 
 services:
@@ -40,7 +41,7 @@ services:
     entrypoint: ["/bin/bash", "-c"]
     command:
       - >
-        rpk -X brokers=redpanda:9092 topic create eth.transfers -p 3 -r 1
+        rpk -X brokers=redpanda:9092 topic create eth.transfers eth.transfers.replay -p 3 -r 1
         -c retention.ms=604800000 || true
     restart: "no"
 
@@ -71,18 +72,23 @@ services:
     volumes:
       - ../..:/work
       - ivy-cache:/root/.ivy2
+      - pydeps:/opt/pydeps
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
     environment:
       KAFKA_BOOTSTRAP: redpanda:9092
-      MONGODB_URI: ${MONGODB_URI:-}
-    # pymongo is only installed (into the image's Python 3.8) when MONGODB_URI is set.
+      # default: local ftm-atlas; set MONGODB_URI= (empty) for Parquet only
+      MONGODB_URI: ${MONGODB_URI-mongodb://host.docker.internal:27017/?directConnection=true}
+    # pymongo goes into the image's Python 3.8 when MONGODB_URI is set (cached in a volume).
     entrypoint:
       - /bin/bash
       - -c
       - |
-        if [ -n "$$MONGODB_URI" ]; then python3 -m pip install -q "pymongo<4.11"; fi
+        if [ -n "$$MONGODB_URI" ]; then python3 -m pip install -q --target /opt/pydeps "pymongo<4.11" 2>/dev/null || true; export PYTHONPATH=/opt/pydeps:$$PYTHONPATH; fi
         exec /opt/spark/bin/spark-submit           --packages org.apache.spark:spark-sql-kafka-0-10_2.12:3.5.3           --conf spark.jars.ivy=/root/.ivy2           src/streaming/spark_score_stream.py "$$@"
       - spark-entry
     command: []
 
 volumes:
   ivy-cache:
+  pydeps:

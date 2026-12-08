@@ -1,0 +1,105 @@
+# ftm-kafka VM (GCE e2-standard-2, us-central1): Redpanda + Console + live listener + replay producer.
+# Started by the VM startup script written in infra/stream_up.sh:
+#   cd /opt/ftm && docker compose -f infra/vm/docker-compose.yml --env-file .env up -d --build
+# .env on the VM (written by the startup script, never committed):
+#   INTERNAL_IP=<VM internal IP from the metadata server>
+#   ETH_WS_URL=..., ETH_HTTP_URL=...    (from Secret Manager)
+# Listeners:
+#   internal://redpanda:29092           containers on this VM (listener, producer, console)
+#   vpc://0.0.0.0:9092 -> ${INTERNAL_IP}:9092   Dataproc reaches Kafka here (firewall: VPC range only)
+# Console listens on 127.0.0.1:8080 only; open it with
+#   gcloud compute ssh ftm-kafka --zone us-central1-a -- -L 8080:localhost:8080
+# Cost: covered by the VM price (about $0.067/h for e2-standard-2 + $0.002/h for a 30 GB pd-balanced disk).
+name: ftm-kafka
+
+services:
+  redpanda:
+    image: redpandadata/redpanda:v24.2.7
+    container_name: redpanda
+    restart: always
+    command:
+      - redpanda
+      - start
+      - --mode=dev-container
+      - --smp=1
+      - --memory=3G
+      - --reserve-memory=0M
+      - --overprovisioned
+      - --kafka-addr=internal://0.0.0.0:29092,vpc://0.0.0.0:9092
+      - --advertise-kafka-addr=internal://redpanda:29092,vpc://${INTERNAL_IP:?set INTERNAL_IP}:9092
+      - --rpc-addr=redpanda:33145
+      - --advertise-rpc-addr=redpanda:33145
+    ports:
+      - "9092:9092"
+    volumes:
+      - redpanda-data:/var/lib/redpanda/data
+    healthcheck:
+      test: ["CMD-SHELL", "rpk cluster health | grep -E 'Healthy:.+true' || exit 1"]
+      interval: 10s
+      timeout: 5s
+      retries: 30
+
+  init-topics:
+    image: redpandadata/redpanda:v24.2.7
+    depends_on:
+      redpanda:
+        condition: service_healthy
+    entrypoint: ["/bin/bash", "-c"]
+    command:
+      - >
+        rpk -X brokers=redpanda:29092 topic create eth.transfers eth.transfers.replay -p 3 -r 1
+        -c retention.ms=604800000 || true
+    restart: "no"
+
+  console:
+    image: redpandadata/console:v2.7.2
+    container_name: redpanda-console
+    restart: always
+    depends_on:
+      redpanda:
+        condition: service_healthy
+    environment:
+      KAFKA_BROKERS: redpanda:29092
+    ports:
+      - "127.0.0.1:8080:8080"
+
+  listener:
+    build:
+      context: ../..
+      dockerfile: infra/vm/Dockerfile
+    image: ftm-stream-tools:latest
+    container_name: ftm-listener
+    restart: always
+    depends_on:
+      redpanda:
+        condition: service_healthy
+    environment:
+      ETH_WS_URL: ${ETH_WS_URL:?set ETH_WS_URL}
+      ETH_HTTP_URL: ${ETH_HTTP_URL:?set ETH_HTTP_URL}
+      KAFKA_BOOTSTRAP: redpanda:29092
+      LISTENER_METRICS_FILE: /metrics/live_metrics.jsonl
+    volumes:
+      - ./metrics:/metrics
+    command: ["python", "src/streaming/live_listener.py", "--health-every", "60"]
+    logging:
+      driver: json-file
+      options: {max-size: "50m", max-file: "5"}
+
+  # One-shot replay. restart: on-failure so a finished replay does not start over.
+  #   docker compose -f infra/vm/docker-compose.yml run --rm replay \
+  #       /data/edges_bybit.parquet --start 2025-02-21 --end 2025-03-01 --speedup 0
+  replay:
+    image: ftm-stream-tools:latest
+    profiles: ["replay"]
+    restart: on-failure
+    depends_on:
+      redpanda:
+        condition: service_healthy
+    environment:
+      KAFKA_BOOTSTRAP: redpanda:29092
+    volumes:
+      - /opt/ftm/data:/data:ro
+    entrypoint: ["python", "src/streaming/replay_producer.py"]
+
+volumes:
+  redpanda-data:

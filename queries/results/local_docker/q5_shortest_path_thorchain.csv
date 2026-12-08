@@ -1,0 +1,2 @@
+hops,bottleneck_eth_eq,path_addresses,path_labels,eth_eq_per_hop,first_ts_per_hop,last_ts_per_hop
+3,568.86,0x47666fab8bd0ac7003bce3f5c3585383f09486e2 > 0xbca02b395747d62626a65016f2e64a20bd254a39 > 0x54acab846901bdbdc553a675d97240511e4bfba2 > 0xd37bbe5744d730a1d98d8dc97c42f0ca46ad7146,Seed > Seed > Wallet > Exit,10000.0 > 568.86 > 4028.3,2025-02-21T15:54:23Z > 2025-03-02T13:01:35Z > 2025-03-02T04:14:47Z,2025-02-21T15:54:23Z > 2025-03-02T14:13:23Z > 2025-03-03T16:50:23Z

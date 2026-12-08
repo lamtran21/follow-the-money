@@ -1,0 +1,662 @@
+{
+  "query": "Q6 alert windows",
+  "ran_at": "2026-12-08T21:00:24.456100+00:00",
+  "checks": {
+    "pass": true,
+    "sets": [
+      {
+        "alert_set": "W4 stream alerts (data/stream/v2/gold/alerts)",
+        "mongo_filter": {
+          "loaded_by": {
+            "$exists": false
+          },
+          "written_at": {
+            "$lt": "2026-12-08 20:59:24.061005+00:00"
+          }
+        },
+        "parquet": "D:/Scalable Data Systems & AI Pipelines/Final Project/data/stream/v2/gold/alerts/**/*.parquet",
+        "written_before": "2026-12-08T20:59:24.061005+00:00",
+        "windows_mql": 4,
+        "windows_duckdb": 4,
+        "alerts_mql": 384,
+        "alerts_duckdb": 384,
+        "rows_differing": 0,
+        "pass": true
+      },
+      {
+        "alert_set": "W5 batch replay Feb 21-22 (data/serve/alerts_batch_replay.parquet)",
+        "mongo_filter": {
+          "loaded_by": "w5_batch_replay"
+        },
+        "parquet": "D:/Scalable Data Systems & AI Pipelines/Final Project/data/serve/alerts_batch_replay.parquet",
+        "written_before": "2026-12-08T20:59:24.347551+00:00",
+        "windows_mql": 119,
+        "windows_duckdb": 119,
+        "alerts_mql": 842,
+        "alerts_duckdb": 842,
+        "rows_differing": 0,
+        "pass": true
+      }
+    ]
+  },
+  "sets": [
+    {
+      "runtime_ms": {
+        "windows": 6.7,
+        "top_wallets": 5.2,
+        "profile_coverage": 13.1
+      },
+      "checks": {
+        "alert_set": "W4 stream alerts (data/stream/v2/gold/alerts)",
+        "mongo_filter": {
+          "loaded_by": {
+            "$exists": false
+          },
+          "written_at": {
+            "$lt": "2026-12-08 20:59:24.061005+00:00"
+          }
+        },
+        "parquet": "D:/Scalable Data Systems & AI Pipelines/Final Project/data/stream/v2/gold/alerts/**/*.parquet",
+        "written_before": "2026-12-08T20:59:24.061005+00:00",
+        "windows_mql": 4,
+        "windows_duckdb": 4,
+        "alerts_mql": 384,
+        "alerts_duckdb": 384,
+        "rows_differing": 0,
+        "pass": true
+      },
+      "by_type": {
+        "GRAPH_HIT": 332,
+        "PASS_THROUGH": 52
+      },
+      "busiest_windows": [
+        {
+          "alerts": 200,
+          "p50_latency_s": 6.121361,
+          "alert_type": "GRAPH_HIT",
+          "window_start": "2026-12-08 20:50:00+00:00",
+          "distinct_wallets": 19,
+          "rolling_1h": 200,
+          "cumulative": 200
+        },
+        {
+          "alerts": 132,
+          "p50_latency_s": 6.358176,
+          "alert_type": "GRAPH_HIT",
+          "window_start": "2026-12-08 20:55:00+00:00",
+          "distinct_wallets": 14,
+          "rolling_1h": 332,
+          "cumulative": 332
+        },
+        {
+          "alerts": 41,
+          "p50_latency_s": 10.668629,
+          "alert_type": "PASS_THROUGH",
+          "window_start": "2026-12-08 20:55:00+00:00",
+          "distinct_wallets": 24,
+          "rolling_1h": 52,
+          "cumulative": 52
+        },
+        {
+          "alerts": 11,
+          "p50_latency_s": 9.750921,
+          "alert_type": "PASS_THROUGH",
+          "window_start": "2026-12-08 20:50:00+00:00",
+          "distinct_wallets": 10,
+          "rolling_1h": 11,
+          "cumulative": 11
+        }
+      ],
+      "top_wallets": [
+        {
+          "alerts": 83,
+          "types": [
+            "GRAPH_HIT"
+          ],
+          "first_alert": "2026-12-08 20:50:23+00:00",
+          "last_alert": "2026-12-08 20:59:11+00:00",
+          "address": "0xe0554a476a092703abdb3ef35c80e0d76d32939f",
+          "risk_score": 0.051579,
+          "hop": 2,
+          "behaviour": "contract",
+          "eth_eq_in": 0.021946,
+          "eth_eq_out": null
+        },
+        {
+          "alerts": 63,
+          "types": [
+            "GRAPH_HIT"
+          ],
+          "first_alert": "2026-12-08 20:50:23+00:00",
+          "last_alert": "2026-12-08 20:59:11+00:00",
+          "address": "0x9008d19f58aabd9ed0d60971565aa8510560ab41",
+          "risk_score": 0.9325,
+          "hop": 2,
+          "behaviour": "contract",
+          "eth_eq_in": 710.40714,
+          "eth_eq_out": null
+        },
+        {
+          "alerts": 43,
+          "types": [
+            "GRAPH_HIT"
+          ],
+          "first_alert": "2026-12-08 20:50:23+00:00",
+          "last_alert": "2026-12-08 20:57:59+00:00",
+          "address": "0x1231deb6f5749ef6ce6943a275a1d3e7486f4eae",
+          "risk_score": 0.988816,
+          "hop": 2,
+          "behaviour": "contract",
+          "eth_eq_in": 1233.514237,
+          "eth_eq_out": null
+        },
+        {
+          "alerts": 33,
+          "types": [
+            "GRAPH_HIT"
+          ],
+          "first_alert": "2026-12-08 20:50:11+00:00",
+          "last_alert": "2026-12-08 20:59:11+00:00",
+          "address": "0xf89d7b9c864f589bbf53a82105107622b35eaa40",
+          "risk_score": 0.918947,
+          "hop": 1,
+          "behaviour": "sink",
+          "eth_eq_in": 370.036314,
+          "eth_eq_out": null
+        },
+        {
+          "alerts": 26,
+          "types": [
+            "GRAPH_HIT"
+          ],
+          "first_alert": "2026-12-08 20:50:59+00:00",
+          "last_alert": "2026-12-08 20:57:47+00:00",
+          "address": "0xeff6cb8b614999d130e537751ee99724d01aa167",
+          "risk_score": 0.069474,
+          "hop": 2,
+          "behaviour": "contract",
+          "eth_eq_in": 0.810244,
+          "eth_eq_out": null
+        },
+        {
+          "alerts": 24,
+          "types": [
+            "GRAPH_HIT"
+          ],
+          "first_alert": "2026-12-08 20:50:35+00:00",
+          "last_alert": "2026-12-08 20:59:11+00:00",
+          "address": "0x111111125421ca6dc452d289314280a0f8842a65",
+          "risk_score": 0.9825,
+          "hop": 2,
+          "behaviour": "contract",
+          "eth_eq_in": 1727.731611,
+          "eth_eq_out": null
+        },
+        {
+          "alerts": 21,
+          "types": [
+            "GRAPH_HIT"
+          ],
+          "first_alert": "2026-12-08 20:50:35+00:00",
+          "last_alert": "2026-12-08 20:59:11+00:00",
+          "address": "0x74de5d4fcbf63e00296fd95d33236b9794016631",
+          "risk_score": 0.082237,
+          "hop": 2,
+          "behaviour": "contract",
+          "eth_eq_in": 12.0,
+          "eth_eq_out": null
+        },
+        {
+          "alerts": 11,
+          "types": [
+            "GRAPH_HIT"
+          ],
+          "first_alert": "2026-12-08 20:50:23+00:00",
+          "last_alert": "2026-12-08 20:59:11+00:00",
+          "address": "0xba3cb449bd2b4adddbc894d8697f5170800eadec",
+          "risk_score": 0.866184,
+          "hop": 2,
+          "behaviour": "contract",
+          "eth_eq_in": 504.893227,
+          "eth_eq_out": null
+        },
+        {
+          "alerts": 7,
+          "types": [
+            "PASS_THROUGH"
+          ],
+          "first_alert": "2026-12-08 20:54:23+00:00",
+          "last_alert": "2026-12-08 20:59:11+00:00",
+          "address": "0xda0c1131cbfea2194ae5a64c41cb990170094482"
+        },
+        {
+          "alerts": 6,
+          "types": [
+            "PASS_THROUGH"
+          ],
+          "first_alert": "2026-12-08 20:55:23+00:00",
+          "last_alert": "2026-12-08 20:58:11+00:00",
+          "address": "0x000000000004444c5dc75cb358380d2e3de08a90"
+        },
+        {
+          "alerts": 6,
+          "types": [
+            "GRAPH_HIT"
+          ],
+          "first_alert": "2026-12-08 20:50:23+00:00",
+          "last_alert": "2026-12-08 20:57:23+00:00",
+          "address": "0xc02aaa39b223fe8d0a0e5c4f27ead9083c756cc2",
+          "risk_score": 0.464211,
+          "hop": 1,
+          "behaviour": "contract",
+          "eth_eq_in": 101.01,
+          "eth_eq_out": null
+        },
+        {
+          "alerts": 5,
+          "types": [
+            "GRAPH_HIT"
+          ],
+          "first_alert": "2026-12-08 20:50:59+00:00",
+          "last_alert": "2026-12-08 20:58:35+00:00",
+          "address": "0x0000000000001ff3684f28c67538d4d072c22734",
+          "risk_score": 0.065789,
+          "hop": 2,
+          "behaviour": "contract",
+          "eth_eq_in": 1.020119,
+          "eth_eq_out": null
+        },
+        {
+          "alerts": 4,
+          "types": [
+            "PASS_THROUGH"
+          ],
+          "first_alert": "2026-12-08 20:56:59+00:00",
+          "last_alert": "2026-12-08 20:58:59+00:00",
+          "address": "0x111116056ad60f0f4fb52d60852f9acd2fafca11"
+        },
+        {
+          "alerts": 3,
+          "types": [
+            "GRAPH_HIT"
+          ],
+          "first_alert": "2026-12-08 20:52:23+00:00",
+          "last_alert": "2026-12-08 20:57:35+00:00",
+          "address": "0x0000a26b00c1f0df003000390027140000faa719",
+          "risk_score": 0.048026,
+          "hop": 2,
+          "behaviour": "contract",
+          "eth_eq_in": 0.000232,
+          "eth_eq_out": null
+        },
+        {
+          "alerts": 3,
+          "types": [
+            "GRAPH_HIT"
+          ],
+          "first_alert": "2026-12-08 20:50:23+00:00",
+          "last_alert": "2026-12-08 20:56:35+00:00",
+          "address": "0x225a38bc71102999dd13478bfabd7c4d53f2dc17",
+          "risk_score": 0.974868,
+          "hop": 2,
+          "behaviour": "contract",
+          "eth_eq_in": 2372.507158,
+          "eth_eq_out": null
+        }
+      ],
+      "profile_coverage": [
+        {
+          "_id": "GRAPH_HIT",
+          "alerts": 332,
+          "with_profile": 332
+        },
+        {
+          "_id": "PASS_THROUGH",
+          "alerts": 52,
+          "with_profile": 0
+        }
+      ]
+    },
+    {
+      "runtime_ms": {
+        "windows": 10.9,
+        "top_wallets": 6.4,
+        "profile_coverage": 37.6
+      },
+      "checks": {
+        "alert_set": "W5 batch replay Feb 21-22 (data/serve/alerts_batch_replay.parquet)",
+        "mongo_filter": {
+          "loaded_by": "w5_batch_replay"
+        },
+        "parquet": "D:/Scalable Data Systems & AI Pipelines/Final Project/data/serve/alerts_batch_replay.parquet",
+        "written_before": "2026-12-08T20:59:24.347551+00:00",
+        "windows_mql": 119,
+        "windows_duckdb": 119,
+        "alerts_mql": 842,
+        "alerts_duckdb": 842,
+        "rows_differing": 0,
+        "pass": true
+      },
+      "by_type": {
+        "GRAPH_HIT": 796,
+        "LIST_HIT": 46
+      },
+      "busiest_windows": [
+        {
+          "alerts": 34,
+          "p50_latency_s": null,
+          "alert_type": "GRAPH_HIT",
+          "window_start": "2025-02-22 15:30:00+00:00",
+          "distinct_wallets": 26,
+          "rolling_1h": 148,
+          "cumulative": 323
+        },
+        {
+          "alerts": 25,
+          "p50_latency_s": null,
+          "alert_type": "GRAPH_HIT",
+          "window_start": "2025-02-22 15:55:00+00:00",
+          "distinct_wallets": 20,
+          "rolling_1h": 174,
+          "cumulative": 398
+        },
+        {
+          "alerts": 23,
+          "p50_latency_s": null,
+          "alert_type": "GRAPH_HIT",
+          "window_start": "2025-02-22 13:55:00+00:00",
+          "distinct_wallets": 17,
+          "rolling_1h": 95,
+          "cumulative": 136
+        },
+        {
+          "alerts": 22,
+          "p50_latency_s": null,
+          "alert_type": "GRAPH_HIT",
+          "window_start": "2025-02-22 15:20:00+00:00",
+          "distinct_wallets": 16,
+          "rolling_1h": 108,
+          "cumulative": 283
+        },
+        {
+          "alerts": 22,
+          "p50_latency_s": null,
+          "alert_type": "GRAPH_HIT",
+          "window_start": "2025-02-22 15:40:00+00:00",
+          "distinct_wallets": 18,
+          "rolling_1h": 175,
+          "cumulative": 365
+        },
+        {
+          "alerts": 21,
+          "p50_latency_s": null,
+          "alert_type": "LIST_HIT",
+          "window_start": "2025-02-21 15:45:00+00:00",
+          "distinct_wallets": 1,
+          "rolling_1h": 25,
+          "cumulative": 28
+        },
+        {
+          "alerts": 21,
+          "p50_latency_s": null,
+          "alert_type": "GRAPH_HIT",
+          "window_start": "2025-02-22 17:20:00+00:00",
+          "distinct_wallets": 17,
+          "rolling_1h": 81,
+          "cumulative": 538
+        },
+        {
+          "alerts": 21,
+          "p50_latency_s": null,
+          "alert_type": "GRAPH_HIT",
+          "window_start": "2025-02-22 18:35:00+00:00",
+          "distinct_wallets": 15,
+          "rolling_1h": 111,
+          "cumulative": 661
+        },
+        {
+          "alerts": 20,
+          "p50_latency_s": null,
+          "alert_type": "GRAPH_HIT",
+          "window_start": "2025-02-22 15:35:00+00:00",
+          "distinct_wallets": 18,
+          "rolling_1h": 167,
+          "cumulative": 343
+        },
+        {
+          "alerts": 20,
+          "p50_latency_s": null,
+          "alert_type": "GRAPH_HIT",
+          "window_start": "2025-02-22 16:00:00+00:00",
+          "distinct_wallets": 18,
+          "rolling_1h": 182,
+          "cumulative": 418
+        }
+      ],
+      "top_wallets": [
+        {
+          "alerts": 46,
+          "types": [
+            "LIST_HIT"
+          ],
+          "first_alert": "2025-02-21 14:29:47+00:00",
+          "last_alert": "2025-02-21 15:54:23+00:00",
+          "address": "0x47666fab8bd0ac7003bce3f5c3585383f09486e2",
+          "risk_score": 1.0,
+          "hop": 0,
+          "behaviour": "listed_seed",
+          "eth_eq_in": 271.5772,
+          "eth_eq_out": 514994.125638
+        },
+        {
+          "alerts": 31,
+          "types": [
+            "GRAPH_HIT"
+          ],
+          "first_alert": "2025-02-22 13:21:47+00:00",
+          "last_alert": "2025-02-22 18:50:11+00:00",
+          "address": "0x33d057af74779925c4b2e720a820387cb89f8f65",
+          "risk_score": 0.986447,
+          "hop": 1,
+          "behaviour": "pass_through",
+          "eth_eq_in": 971.999337,
+          "eth_eq_out": 981.600134
+        },
+        {
+          "alerts": 19,
+          "types": [
+            "GRAPH_HIT"
+          ],
+          "first_alert": "2025-02-22 17:59:23+00:00",
+          "last_alert": "2025-02-22 21:31:35+00:00",
+          "address": "0xf3de3c0d654fda23dad170f0f320a92172509127",
+          "risk_score": 0.998947,
+          "hop": 2,
+          "behaviour": "contract",
+          "eth_eq_in": 14531.606289,
+          "eth_eq_out": null
+        },
+        {
+          "alerts": 16,
+          "types": [
+            "GRAPH_HIT"
+          ],
+          "first_alert": "2025-02-22 15:33:59+00:00",
+          "last_alert": "2025-02-22 17:49:23+00:00",
+          "address": "0x1f091649634e8fd9517d67b37ff428a00877b4d4",
+          "risk_score": 0.860526,
+          "hop": 1,
+          "behaviour": "fan_out",
+          "eth_eq_in": 231.496068,
+          "eth_eq_out": 246.574668
+        },
+        {
+          "alerts": 16,
+          "types": [
+            "GRAPH_HIT"
+          ],
+          "first_alert": "2025-02-22 14:38:11+00:00",
+          "last_alert": "2025-02-22 20:51:35+00:00",
+          "address": "0x3d16b0cbc85a90d0d434b73220b5c962cb3a56d1",
+          "risk_score": 0.959079,
+          "hop": 1,
+          "behaviour": "fan_out",
+          "eth_eq_in": 434.930051,
+          "eth_eq_out": 493.326101
+        },
+        {
+          "alerts": 14,
+          "types": [
+            "GRAPH_HIT"
+          ],
+          "first_alert": "2025-02-22 13:21:11+00:00",
+          "last_alert": "2025-02-22 17:44:11+00:00",
+          "address": "0x5dfd0631d11f04410b4a7e165f6a76dbf13b634c",
+          "risk_score": 0.993947,
+          "hop": 1,
+          "behaviour": "pass_through",
+          "eth_eq_in": 2070.242627,
+          "eth_eq_out": 2073.33074
+        },
+        {
+          "alerts": 13,
+          "types": [
+            "GRAPH_HIT"
+          ],
+          "first_alert": "2025-02-22 14:44:35+00:00",
+          "last_alert": "2025-02-22 20:52:23+00:00",
+          "address": "0x1775fe9357893c5ffb2fd4ab2e9643e29a4bab85",
+          "risk_score": 0.920789,
+          "hop": 1,
+          "behaviour": "fan_out",
+          "eth_eq_in": 332.918036,
+          "eth_eq_out": 313.743804
+        },
+        {
+          "alerts": 12,
+          "types": [
+            "GRAPH_HIT"
+          ],
+          "first_alert": "2025-02-22 14:08:35+00:00",
+          "last_alert": "2025-02-22 21:07:23+00:00",
+          "address": "0x241eea70a5b0e79ff58ca1c7a60587fe3f1ee1e2",
+          "risk_score": 0.460658,
+          "hop": 1,
+          "behaviour": "fan_out",
+          "eth_eq_in": 45.307714,
+          "eth_eq_out": 56.75801
+        },
+        {
+          "alerts": 11,
+          "types": [
+            "GRAPH_HIT"
+          ],
+          "first_alert": "2025-02-22 14:06:11+00:00",
+          "last_alert": "2025-02-22 18:29:11+00:00",
+          "address": "0x70023b91c24ee273027f4109c70e0c02b8e4badb",
+          "risk_score": 0.898158,
+          "hop": 1,
+          "behaviour": "pass_through",
+          "eth_eq_in": 265.692372,
+          "eth_eq_out": 265.975674
+        },
+        {
+          "alerts": 11,
+          "types": [
+            "GRAPH_HIT"
+          ],
+          "first_alert": "2025-02-22 16:00:11+00:00",
+          "last_alert": "2025-02-22 18:39:35+00:00",
+          "address": "0xe014acf14cc15254ce5f4c8bf5b0cce8e80de44a",
+          "risk_score": 0.451974,
+          "hop": 1,
+          "behaviour": "pass_through",
+          "eth_eq_in": 43.693334,
+          "eth_eq_out": 43.693084
+        },
+        {
+          "alerts": 11,
+          "types": [
+            "GRAPH_HIT"
+          ],
+          "first_alert": "2025-02-22 18:22:47+00:00",
+          "last_alert": "2025-02-22 18:36:23+00:00",
+          "address": "0xe0fd2130000fb69029479ec52e80ab6f05d2c8ac",
+          "risk_score": 0.904342,
+          "hop": 1,
+          "behaviour": "other",
+          "eth_eq_in": 269.598661,
+          "eth_eq_out": 568.586134
+        },
+        {
+          "alerts": 10,
+          "types": [
+            "GRAPH_HIT"
+          ],
+          "first_alert": "2025-02-22 16:02:35+00:00",
+          "last_alert": "2025-02-22 23:27:35+00:00",
+          "address": "0x1231deb6f5749ef6ce6943a275a1d3e7486f4eae",
+          "risk_score": 0.988816,
+          "hop": 2,
+          "behaviour": "contract",
+          "eth_eq_in": 1233.514237,
+          "eth_eq_out": null
+        },
+        {
+          "alerts": 10,
+          "types": [
+            "GRAPH_HIT"
+          ],
+          "first_alert": "2025-02-22 13:55:23+00:00",
+          "last_alert": "2025-02-22 18:42:23+00:00",
+          "address": "0x1f9b4d915a6d2c65251d72522f297904bf6887ce",
+          "risk_score": 0.999342,
+          "hop": 1,
+          "behaviour": "pass_through",
+          "eth_eq_in": 7260.58558,
+          "eth_eq_out": 7310.5506
+        },
+        {
+          "alerts": 10,
+          "types": [
+            "GRAPH_HIT"
+          ],
+          "first_alert": "2025-02-22 21:07:23+00:00",
+          "last_alert": "2025-02-22 23:27:35+00:00",
+          "address": "0x515c1dd01e03387329384fbb64055a2a28901ceb",
+          "risk_score": 0.664079,
+          "hop": 1,
+          "behaviour": "other",
+          "eth_eq_in": 102.295662,
+          "eth_eq_out": 115.4985
+        },
+        {
+          "alerts": 9,
+          "types": [
+            "GRAPH_HIT"
+          ],
+          "first_alert": "2025-02-22 16:08:47+00:00",
+          "last_alert": "2025-02-22 18:45:47+00:00",
+          "address": "0x4ab6266ac4e3e76951c96d4b0fc59d318d28e73d",
+          "risk_score": 0.966316,
+          "hop": 1,
+          "behaviour": "fan_out",
+          "eth_eq_in": 477.569928,
+          "eth_eq_out": 918.661211
+        }
+      ],
+      "profile_coverage": [
+        {
+          "_id": "GRAPH_HIT",
+          "alerts": 796,
+          "with_profile": 796
+        },
+        {
+          "_id": "LIST_HIT",
+          "alerts": 46,
+          "with_profile": 46
+        }
+      ]
+    }
+  ]
+}

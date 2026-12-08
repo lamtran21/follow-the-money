@@ -1,82 +1,108 @@
-# Streaming: Kafka (Redpanda) → Spark Structured Streaming → alerts
+# Streaming: live Ethereum → Kafka (Redpanda) → Spark Structured Streaming → MongoDB + Parquet
 
 ```
-replay_producer.py (Parquet edges) ─┐
-                                    ├─► Redpanda topic eth.transfers ─► spark_score_stream.py ─► console
-live_listener.py (newHeads + RPC) ──┘    (key = tx_hash, JSON edge)      broadcast watchlist join      Parquet data/stream/alerts/
-                                                                         5-min window counts           Parquet data/stream/alert_counts_5m/
-                                                                                                      MongoDB aml.alerts (if MONGODB_URI)
+live_listener.py  newHeads WS + eth_getBlockByHash + eth_getLogs(8 tokens) ─► Kafka eth.transfers ────────┐
+replay_producer.py  Parquet edges (Bybit Feb 21-28)                         ─► Kafka eth.transfers.replay ─┤
+                                                                                                         ▼
+spark_score_stream.py   per topic (own watermark): archive │ LIST_HIT + GRAPH_HIT │ PASS_THROUGH (Q8)
+   ├─► <out>/bronze/stream_archive/source=/dt=/   every Kafka message (Parquet)
+   ├─► <out>/gold/alerts/source=/q=/batch=/       every alert (Parquet, batch dirs overwritten on retry)
+   ├─► MongoDB aml.alerts                         upsert on _id = tx_hash:address:alert_type
+   └─► MongoDB aml.stream_metrics                 one doc per archive micro-batch (ingest → write latency)
 ```
+
+`<out>` is a local path (`data/stream/v2`) or `gs://<bucket>` on Dataproc.
 
 | File | Purpose |
 |---|---|
-| `docker-compose.yml` | Redpanda (Kafka API `localhost:19092`, inside the compose network `redpanda:9092`), Redpanda Console (http://localhost:8080), one-shot `init-topics` (creates `eth.transfers`, 3 partitions), optional `spark` service (profile `spark`) |
-| `edge_schema.py` | Shared edge/watchlist column contract + JSON serializer |
-| `make_synthetic.py` | Synthetic `edges.parquet` + `watchlist.parquet` (prints the expected alert count) |
-| `replay_producer.py` | Parquet → Kafka in event-time order, `--speedup`, `--max-rows`, `--rebase-to-now` |
-| `live_listener.py` | Ethereum `newHeads` WebSocket → `eth_getBlockByHash(full)` → edges → Kafka; reorg ring buffer |
-| `spark_score_stream.py` | Structured Streaming job: parse, watermark, broadcast watchlist join, alerts, 5-min windows, sinks |
-| `summarize_alerts.py` | Reads the alert Parquet output, prints counts and latency percentiles |
+| `edge_schema.py` | Edge JSON contract (`tx_hash, block_timestamp, block_number, from_address, to_address, asset, asset_symbol, amount, source_table`, optional `edge_id, block_hash`) |
+| `live_listener.py` | Live feed. 2 HTTP calls per block. Reorg rewind, gap backfill, HEALTH log and JSON-lines metrics |
+| `replay_producer.py` | Parquet → Kafka in event-time order. `--start/--end`, `--speedup` (0 = unpaced), `--rebase-to-now`. Default topic `eth.transfers.replay` |
+| `spark_score_stream.py` | The streaming job (6 queries for 2 topics) |
+| `check_replay.py` | Stream ask-it-twice: MongoDB (MQL) vs Parquet archive (DuckDB) vs batch recomputation (DuckDB) |
+| `summarize_stream.py` | Alert counts and latency percentiles from MongoDB + listener metrics |
+| `../../queries/q8_stream_passthrough.py` | Q8 check: stream pass-through alerts vs the same join in DuckDB |
+| `docker-compose.yml` | Local Redpanda (`localhost:19092`), Console (`localhost:8080`), topics, `spark` service |
+| `make_synthetic.py`, `summarize_alerts.py` | Synthetic data and the older F22 summary (kept for F22 reproducibility) |
 
-Edge schema (batch side output = Kafka message): `tx_hash, block_timestamp (UTC), block_number, from_address, to_address, asset ('ETH' or token contract), asset_symbol, amount (human units), source_table`.
-Watchlist schema: `address, risk_score (0-1), hop, seed_category, seed_source`.
+## Alert rules
 
-## Run
+| alert_type | Fires when | Watchlist snapshot embedded |
+|---|---|---|
+| `LIST_HIT` | `from` or `to` is on a label list (`data/seeds/seeds.csv`: FBI, OFAC, ScamSniffer, incident seeds) and `event_time >= list_date` (earliest date over sources) | the address's watchlist row if any, plus `labels {sources, categories, list_date}` |
+| `GRAPH_HIT` | `from` or `to` is on the graph watchlist with `hop >= 1` and `is_contract = false` | the address's watchlist row |
+| `PASS_THROUGH` (Q8) | unlisted, non-contract wallet W receives asset A from a non-contract watchlist or listed wallet, then sends 95–105% of that amount of A in another tx within 60 min. Key = (out tx, W) | the source wallet's row, plus `passthrough {in_tx_hash, in_edge_id, out_edge_id, source_wallet, in_amount, ratio, dwell_s}` |
 
-All commands are run from the project root unless noted. Python deps: `pip install -r requirements-streaming.txt`.
+Every alert document has: `_id = alert_id`, `tx_hash, edge_id, address, alert_type, source (live|replay), event_time, block_number, matched_side, counterparty, asset, asset_symbol, amount, kafka_ts, processing_time, written_at, latency_s (written_at − event_time), ingest_to_write_s (written_at − kafka_ts), writer = "w4_spark_score_stream"`. The job creates one index: unique `(tx_hash, address, alert_type)`. W5 owns every other index. A TTL index belongs on `written_at` (replay `event_time` values are from 2025).
+
+`edge_id` (memo Section 4): live ETH `tx_hash:` (root call, empty trace_address), live token `tx_hash:log<idx>`, replay rows without ids `tx_hash:r<n>`.
+
+## Live feed limits
+
+* Native ETH comes from top-level transactions only. Internal ETH transfers (contract calls that move ETH) need `trace_block` or `debug_traceBlockByHash`. The Alchemy free tier and public nodes do not serve them. Batch bronze (BigQuery traces) has them.
+* Tokens: the 8 whitelisted contracts (WETH, USDT, USDC, DAI, stETH, wstETH, mETH, cmETH; findings F6), all `Transfer` logs, zero values dropped.
+* Reorgs: orphaned edges stay in Kafka and the archive with their `block_hash`. Silver drops non-canonical block hashes.
+* Without an Alchemy key, the keyless public node works: `wss://ethereum-rpc.publicnode.com` and `https://ethereum-rpc.publicnode.com`.
+
+## Local run (tested 2026-12-08)
+
+From the project root, Git Bash. Python deps: `confluent-kafka websockets requests pandas pyarrow duckdb pymongo`.
 
 ```bash
-# 1. Broker
-cd src/streaming && docker compose up -d && cd ../..        # Redpanda + Console + topic
+# 0. MongoDB: W5's container (start it only if missing)
+docker start ftm-atlas || docker run -d --name ftm-atlas -p 27017:27017 mongodb/mongodb-atlas-local:latest
 
-# 2. Test data
-python src/streaming/make_synthetic.py                      # -> data/stream/synthetic/
+# 1. Broker and topics
+cd src/streaming && docker compose up -d && cd ../..
 
-# 3. Spark job. Recommended: in a container (this is what was tested)
+# 2. Spark job in a container (MONGODB_URI defaults to host.docker.internal:27017; set MONGODB_URI= to skip Mongo)
 cd src/streaming
-docker compose --profile spark run --rm --name spark-stream spark \
-    --starting-offsets earliest --run-seconds 180 \
-    --watchlist data/stream/synthetic/watchlist.parquet     # paths are relative to the project root (/work)
-#    alternative (untested here, see "Windows note"):
-#    spark-submit --packages org.apache.spark:spark-sql-kafka-0-10_2.12:3.5.3 src/streaming/spark_score_stream.py
+MSYS_NO_PATHCONV=1 docker compose --profile spark run --rm --name spark-stream spark \
+    --out data/stream/v2 --watchlist data/parquet/watchlist.parquet \
+    --labels data/seeds/seeds.csv --contracts data/parquet/contract_flags.parquet
+cd ../..
 
-# 4. Replay (another terminal, project root)
-python src/streaming/replay_producer.py data/stream/synthetic/edges.parquet --speedup 120 --rebase-to-now
-python src/streaming/summarize_alerts.py
+# 3. Live feed (another terminal)
+ETH_WS_URL=wss://ethereum-rpc.publicnode.com ETH_HTTP_URL=https://ethereum-rpc.publicnode.com \
+    python src/streaming/live_listener.py --run-minutes 25 --metrics-file data/stream/live_metrics.jsonl
+python src/streaming/summarize_stream.py --source live --listener-metrics data/stream/live_metrics.jsonl
 
-# 5. Live (needs a node provider key)
-export ETH_WS_URL=wss://eth-mainnet.g.alchemy.com/v2/<KEY>
-export ETH_HTTP_URL=https://eth-mainnet.g.alchemy.com/v2/<KEY>
-python src/streaming/live_listener.py --max-blocks 20
+# 4. Unpaced replay of Bybit Feb 21-28 and the ask-it-twice
+python src/streaming/replay_producer.py data/parquet/edges_raw.parquet --start 2025-02-21 --end 2025-03-01 --speedup 0
+python src/streaming/check_replay.py --out data/stream/v2 --json data/stream/replay_check.json
 
-# MongoDB sink: export MONGODB_URI=... before step 3 (compose passes it through
-# and pip-installs pymongo in the container only when it is set).
+# 5. Q8 check: a second job with the day-0 lists only (watchlist hop 0), replay topic only
+MSYS_NO_PATHCONV=1 docker compose -f src/streaming/docker-compose.yml --profile spark run --rm --name spark-q8 spark \
+    --sources replay --out data/stream/q8 --watchlist data/stream/q8/watchlist_hop0.parquet \
+    --labels data/seeds/seeds.csv --contracts data/parquet/contract_flags.parquet --run-seconds 240
+python queries/q8_stream_passthrough.py --out data/stream/q8
 
-cd src/streaming && docker compose --profile spark down
+# 6. Paced demo replay of day 0 (rebased to now)
+LOCAL=1 SPEEDUP=60 bash infra/replay_bybit.sh
+
+# stop
+docker stop spark-stream; cd src/streaming && docker compose down     # keeps ftm-atlas
 ```
 
+`data/stream/q8/watchlist_hop0.parquet` is `data/parquet/watchlist.parquet WHERE hop = 0` (71 seeds). With the full watchlist almost every receiver in these edges is already listed, so Q8 needs the day-0 view to have unlisted wallets.
+
 Notes:
-* In Git Bash, don't pass absolute `/work/...` paths to `docker compose run`. MSYS rewrites them to `C:/Program Files/Git/work/...`. Use relative paths, or set `MSYS_NO_PATHCONV=1`.
-* With `--starting-offsets latest` (the default), each query resolves "latest" when its first micro-batch runs. Rows produced before that point are skipped. Either start the producer after the console shows `Batch: 0`, or use `earliest` on a fresh topic. One run here lost 52k of 200k rows to this race. Recreate the topic with `docker exec redpanda rpk topic delete eth.transfers && docker exec redpanda rpk topic create eth.transfers -p 3 -r 1`.
-* `latency_s` is processing time minus event time. It only means something for live data, or for replays run with `--speedup 1 --rebase-to-now`. With speedup > 1, event time runs ahead of the wall clock and the value goes negative. With historical timestamps it is huge. `pipeline_latency_s` is processing time minus the Kafka ingest timestamp, and it is always meaningful. `processing_time` is Spark's micro-batch timestamp, so neither number includes the sink write. The Parquet commit added about 1–2 s per batch on the Windows bind mount.
-* Window counts in Parquet use append mode, so a 5-minute window is written only after the watermark (default 10 min) passes its end. The console query (update mode) shows windows as they fill.
-* The "from OR to" match explodes each edge into two (side, address) keys and does one broadcast equi-join. An earlier union-of-two-joins version made Spark read the topic twice (400,080 input rows for 200,040 edges).
+* In Git Bash, `MSYS_NO_PATHCONV=1` stops MSYS rewriting container paths.
+* Live starts at `latest`, replay at `earliest`. Checkpoints under `<out>/checkpoints/<source>_<query>` resume both after a restart.
+* Each topic has its own queries and watermark (`--live-watermark 10 minutes`, `--replay-watermark 2 hours`). One watermark across both would mark all 2025 replay rows late.
+* Native Windows Spark fails at start-up (loopback SocketException, see F22). Spark runs in `apache/spark:3.5.3-python3`.
 
-### Windows note
-Local PySpark 3.5.3 on this Windows 11 host fails at SparkContext start-up, before any winutils/HADOOP_HOME issue can come up. The error is `io.netty.channel.ChannelException: failed to open a new selector … java.io.IOException: Unable to establish loopback connection … SocketException: Invalid argument: connect` (JDK 17.0.2). It reproduces both inside and outside the agent sandbox, and with `-Djdk.net.unixdomain.tmpdir` set. On this machine the system `JAVA_HOME` (`C:\Program Files\Java\jdk-17.0.2\jdk-17.0.2`) is also stale; java actually lives in `C:\Program Files\jdk-17.0.2`. The workaround is the `spark` compose service (`apache/spark:3.5.3-python3`, Python 3.8). It also avoids winutils. Not tried: a newer JDK, or WSL.
+## Cloud run (scripts written, not run by W4)
 
-Docker Desktop 4.47 also crashed at start-up on this machine, because of stale AF_UNIX socket files in `%LOCALAPPDATA%\Docker\run`. These files can't be deleted. Fix: quit Docker Desktop, rename the `run` folder (it was renamed to `run.stale-<ts>`), create an empty `run`, then restart. `docker.redpanda.com` also timed out on TLS, so the compose file uses the Docker Hub images `redpandadata/redpanda` and `redpandadata/console`.
+| Script | What it does |
+|---|---|
+| `infra/stream_up.sh` | Secrets to Secret Manager, code and static inputs to `gs://ftm-aml-2ca76245/stream/`, firewall `tcp:9092` from `10.128.0.0/9` only, VM `ftm-kafka` (e2-standard-2, startup script runs `infra/vm/docker-compose.yml`), single-node Dataproc `ftm-stream` (`--max-idle=30m`), job submit with `--max-failures-per-hour=3`, Kafka package, checkpoints on GCS. `STEP=<name>` runs one step |
+| `infra/vm/docker-compose.yml` | Redpanda (advertised on the VM internal IP, port 9092), Console (127.0.0.1:8080), listener, replay producer; `restart: always` |
+| `infra/replay_bybit.sh` | Paced replay of Bybit day 0 on the VM (`SPEEDUP=60` → about 24 min). `LOCAL=1` for the laptop |
+| `infra/stream_down.sh` | Kills the job, deletes `ftm-stream`, stops `ftm-kafka` |
 
-## Status (honest)
+About $0.20/h for VM + single-node cluster (cost lines in `stream_up.sh`). vCPU quota: ftm-spark 12 + ftm-kafka 2 + ftm-stream 2 = 16. `STREAM_CLUSTER=ftm-spark` submits to the batch cluster.
 
-| Piece | Status | Evidence (2026-11-15, laptop, Spark `local[*]` in Docker) |
-|---|---|---|
-| Redpanda + Console via compose, topic `eth.transfers` | **Ran** | `rpk topic list` shows 3 partitions. Console container started; the UI was not opened in a browser. |
-| `make_synthetic.py` | **Ran** | 5,040 edges / 60 watchlist (expect 207 alerts); 200,040 edges / 600 watchlist (expect 8,829) |
-| `replay_producer.py` | **Ran** | 5,040 rows at 120x: 60.0 s, 84 rows/s, 0 errors. 200,040 rows unpaced: 33–54k rows/s, 0 errors. 2,500 rows at 1x: 92.6 s. |
-| `spark_score_stream.py`: Kafka source, JSON parse, watermark, broadcast join, console + Parquet sinks, 5-min window counts | **Ran end-to-end (in container)** | Alert counts matched expected exactly: **207/207**, **8,829/8,829**, **105/105**. 5-min windows were written to Parquet (81 finalized windows in the 2-hour replay). |
-| Latency (real-time-paced replay, 1x, 27 rows/s, trigger 2 s) | **Measured** | Event → micro-batch: p50 **1.15 s**, p95 1.99 s, max 2.50 s (Parquet write not included) |
-| Throughput (backlog drain of 200,040 edges, 4 concurrent queries sharing local cores) | **Measured** | About **13.5k edges/s** per query, averaged over busy time (peak batch about 24k/s). All 200,040 rows read once. |
-| MongoDB foreachBatch sink | **Not run** | No `MONGODB_URI`. Code path untested; pymongo install in the container is untested. |
-| `live_listener.py` | **Partially tested offline** | Missing env vars give a clear error, exit 1. `block_to_edges` (ETH value + USDT `transfer` calldata) and reorg detection were checked on fabricated blocks. Never connected to a node (no key). |
-| Local (non-Docker) Spark on Windows | **Failed** | See the Windows note above |
+On Dataproc the job runs with `--out gs://ftm-aml-2ca76245`, so the archive lands in `gs://ftm-aml-2ca76245/bronze/stream_archive/` and alerts in `gs://ftm-aml-2ca76245/gold/alerts/` (memo Section 2 layers). The MongoDB URI comes from secret `ftm-mongodb-uri-writer` (`--mongo-uri-secret`), read with gcloud on the driver.
+
+Results and numbers: `docs/results/w4_streaming.md`.

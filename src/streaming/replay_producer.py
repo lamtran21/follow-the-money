@@ -13,6 +13,7 @@ Message key = tx_hash (idempotent downstream upserts); value = JSON edge.
 from __future__ import annotations
 
 import argparse
+import os
 import sys
 import time
 from pathlib import Path
@@ -21,26 +22,37 @@ import pandas as pd
 from confluent_kafka import Producer
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-from edge_schema import DEFAULT_BOOTSTRAP, EDGE_COLUMNS, TOPIC, edge_to_json  # noqa: E402
+from edge_schema import DEFAULT_BOOTSTRAP, EDGE_COLUMNS, REPLAY_TOPIC, edge_to_json  # noqa: E402
 
 
 def main() -> None:
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("parquet", help="edges Parquet file or directory")
-    ap.add_argument("--bootstrap", default=DEFAULT_BOOTSTRAP)
-    ap.add_argument("--topic", default=TOPIC)
+    ap.add_argument("--bootstrap", default=os.getenv("KAFKA_BOOTSTRAP", DEFAULT_BOOTSTRAP))
+    ap.add_argument("--topic", default=REPLAY_TOPIC)
+    ap.add_argument("--start", default=None, help="UTC date/time, inclusive")
+    ap.add_argument("--end", default=None, help="UTC date/time, exclusive")
     ap.add_argument("--speedup", type=float, default=60.0, help="event-time speedup; 0 = no pacing")
     ap.add_argument("--max-rows", type=int, default=None)
     ap.add_argument("--rebase-to-now", action="store_true", help="shift event times so first row = now")
     ap.add_argument("--report-every", type=int, default=1000)
     args = ap.parse_args()
 
-    df = pd.read_parquet(args.parquet, columns=EDGE_COLUMNS)
-    missing = set(EDGE_COLUMNS) - set(df.columns)
+    import pyarrow.parquet as pq
+    have = set(pq.read_schema(args.parquet).names) if not Path(args.parquet).is_dir() else set(EDGE_COLUMNS)
+    missing = set(EDGE_COLUMNS) - have
     if missing:
         sys.exit(f"edges file missing columns: {sorted(missing)}")
+    df = pd.read_parquet(args.parquet, columns=EDGE_COLUMNS + [c for c in ("edge_id",) if c in have])
     df["block_timestamp"] = pd.to_datetime(df["block_timestamp"], utc=True)
-    df = df.sort_values(["block_timestamp", "block_number"], kind="stable")
+    if args.start:
+        df = df[df["block_timestamp"] >= pd.Timestamp(args.start, tz="UTC")]
+    if args.end:
+        df = df[df["block_timestamp"] < pd.Timestamp(args.end, tz="UTC")]
+    if "edge_id" not in df.columns:
+        df = df.sort_values(["tx_hash", "from_address", "to_address", "asset", "amount"], kind="stable")
+        df["edge_id"] = df["tx_hash"] + ":r" + df.groupby("tx_hash").cumcount().astype(str)
+    df = df.sort_values(["block_timestamp", "block_number", "edge_id"], kind="stable")
     if args.max_rows:
         df = df.head(args.max_rows)
     if df.empty:

@@ -1,0 +1,124 @@
+{
+  "file": "q5_pagerank_paths.cypher",
+  "params": {
+    "exploiter": "0x47666fab8bd0ac7003bce3f5c3585383f09486e2",
+    "thorchain": "0xd37bbe5744d730a1d98d8dc97c42f0ca46ad7146",
+    "incident": "bybit"
+  },
+  "queries": {
+    "top20_conduits": {
+      "rows": 20,
+      "runtime_s": 0.12
+    },
+    "shortest_path_thorchain": {
+      "rows": 1,
+      "runtime_s": 0.355
+    },
+    "all_shortest_paths_thorchain_count": {
+      "rows": 1,
+      "runtime_s": 0.202
+    },
+    "path_exploiter_fbi_hop2_exit": {
+      "rows": 10,
+      "runtime_s": 0.085
+    },
+    "path_exploiter_fbi_hop2_exit_count": {
+      "rows": 1,
+      "runtime_s": 0.099
+    },
+    "exit_inflows": {
+      "rows": 5,
+      "runtime_s": 0.145
+    },
+    "hop_distribution": {
+      "rows": 5,
+      "runtime_s": 0.053
+    },
+    "sent_by_hop_incident": {
+      "rows": 6,
+      "runtime_s": 0.072
+    },
+    "ask_twice_memo": {
+      "rows": 1,
+      "runtime_s": 0.082
+    },
+    "ask_twice_by_hop": {
+      "rows": 1,
+      "runtime_s": 0.086
+    },
+    "ask_twice_time_respecting": {
+      "rows": 1,
+      "runtime_s": 0.101
+    },
+    "ask_twice_time_violations": {
+      "rows": 1,
+      "runtime_s": 0.172
+    },
+    "ask_twice_hop_min": {
+      "rows": 1,
+      "runtime_s": 0.051
+    }
+  },
+  "checks": {
+    "shortest_path_edges_in_parquet": "3/3",
+    "exit_path_edges_in_parquet": "10/10 paths",
+    "ask_twice_memo": {
+      "wallets_within_2_hops": {
+        "got": 7161,
+        "expected": 7161,
+        "match": true
+      }
+    },
+    "ask_twice_by_hop": {
+      "wallets_within_2_hops": {
+        "got": 7161,
+        "expected": 7161,
+        "match": true
+      },
+      "at_hop1": {
+        "got": 2372,
+        "expected": 2372,
+        "match": true
+      },
+      "at_hop2": {
+        "got": 4789,
+        "expected": 4789,
+        "match": true
+      }
+    },
+    "ask_twice_time_respecting": {
+      "wallets_within_2_hops": {
+        "got": 7161,
+        "expected": 7161,
+        "match": true
+      },
+      "at_hop1": {
+        "got": 2372,
+        "expected": 2372,
+        "match": true
+      },
+      "at_hop2": {
+        "got": 4789,
+        "expected": 4789,
+        "match": true
+      }
+    },
+    "ask_twice_hop_min": {
+      "wallets_within_2_hops": {
+        "got": 7161,
+        "expected": 7161,
+        "match": true
+      },
+      "at_hop1": {
+        "got": 2374,
+        "expected": 2372,
+        "match": false
+      },
+      "at_hop2": {
+        "got": 4787,
+        "expected": 4789,
+        "match": false
+      }
+    }
+  }
+}

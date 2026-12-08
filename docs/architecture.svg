@@ -1,0 +1,147 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1000" height="520" viewBox="0 0 1000 520" font-family="Arial, Helvetica, sans-serif">
+<title>Follow the Money architecture: BigQuery to GCS bronze, Spark on Dataproc to silver and gold, Neo4j Aura, MongoDB Atlas and DuckDB; Alchemy to a listener VM, Redpanda, Spark Structured Streaming, Atlas alerts and a GCS archive; Ollama over the MongoDB MCP server; Streamlit on Cloud Run.</title>
+<rect width="1000" height="520" fill="#FFFFFF"/>
+<defs>
+<marker id="ab" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#3A4A5E"/></marker>
+<marker id="at" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#1F7A8C"/></marker>
+</defs>
+<rect x="4" y="26" width="178" height="470" rx="8" fill="#FFFFFF" stroke="#EEF2F6" stroke-width="1.5"/>
+<text x="14" y="17" font-size="14" font-weight="700" fill="#3A4A5E">Sources</text>
+<rect x="188" y="26" width="186" height="470" rx="8" fill="#F5E8DB" />
+<text x="198" y="17" font-size="14" font-weight="700" fill="#8A5A2B">Bronze<tspan font-weight="400" font-size="12" fill="#5B6B80">  raw, append-only</tspan></text>
+<rect x="380" y="26" width="196" height="470" rx="8" fill="#EDF0F4" />
+<text x="390" y="17" font-size="14" font-weight="700" fill="#4A5A6E">Silver<tspan font-weight="400" font-size="12" fill="#5B6B80">  clean, conformed</tspan></text>
+<rect x="582" y="26" width="196" height="470" rx="8" fill="#FBF2D9" />
+<text x="592" y="17" font-size="14" font-weight="700" fill="#8A6100">Gold<tspan font-weight="400" font-size="12" fill="#5B6B80">  scored, analysis-ready</tspan></text>
+<rect x="784" y="26" width="212" height="470" rx="8" fill="#FFFFFF" stroke="#EEF2F6" stroke-width="1.5"/>
+<text x="794" y="17" font-size="14" font-weight="700" fill="#3A4A5E">Serve and explain</text>
+<line x1="8" y1="282" x2="992" y2="282" stroke="#9FB3C8" stroke-width="1" stroke-dasharray="4 4"/>
+<text x="12" y="276" font-size="11" font-weight="700" fill="#5B6B80" letter-spacing="1">BATCH</text>
+<text x="12" y="298" font-size="11" font-weight="700" fill="#1F7A8C" letter-spacing="1">STREAM</text>
+<g id="bigquery"><rect x="12" y="34" width="164" height="76" rx="6" fill="#EEF2F6" stroke="none" stroke-width="1.4"/>
+<text x="20" y="53" font-size="14.5" font-weight="700" fill="#0F1B2D">BigQuery</text>
+<text x="20" y="69" font-size="12.5" fill="#1F7A8C" font-weight="700">Scan history in place</text>
+<text x="20" y="83.5" font-size="11.5" fill="#5B6B80">crypto_ethereum</text>
+<text x="20" y="98" font-size="11.5" fill="#5B6B80">Jan to Mar 2025</text>
+</g>
+<g id="labels"><rect x="12" y="118" width="164" height="76" rx="6" fill="#EEF2F6" stroke="none" stroke-width="1.4"/>
+<text x="20" y="137" font-size="14.5" font-weight="700" fill="#0F1B2D">Label lists</text>
+<text x="20" y="153" font-size="12.5" fill="#1F7A8C" font-weight="700">Seed and exit labels</text>
+<text x="20" y="167.5" font-size="11.5" fill="#5B6B80">FBI, OFAC, ScamSniffer,</text>
+<text x="20" y="182" font-size="11.5" fill="#5B6B80">incidents</text>
+</g>
+<g id="prices"><rect x="12" y="202" width="164" height="62" rx="6" fill="#EEF2F6" stroke="none" stroke-width="1.4"/>
+<text x="20" y="221" font-size="14.5" font-weight="700" fill="#0F1B2D">Binance prices</text>
+<text x="20" y="237" font-size="12.5" fill="#1F7A8C" font-weight="700">Daily ETH close in</text>
+<text x="20" y="253" font-size="12.5" fill="#1F7A8C" font-weight="700">USD</text>
+</g>
+<g id="alchemy"><rect x="12" y="310" width="164" height="76" rx="6" fill="#EEF2F6" stroke="none" stroke-width="1.4"/>
+<text x="20" y="329" font-size="14.5" font-weight="700" fill="#0F1B2D">Alchemy</text>
+<text x="20" y="345" font-size="12.5" fill="#1F7A8C" font-weight="700">Live Ethereum blocks</text>
+<text x="20" y="359.5" font-size="11.5" fill="#5B6B80">WebSocket newHeads</text>
+<text x="20" y="374" font-size="11.5" fill="#5B6B80">7,200 blocks a day</text>
+</g>
+<g id="gcs_bronze"><rect x="196" y="34" width="170" height="224" rx="6" fill="#FFFFFF" stroke="#9FB3C8" stroke-width="1.4"/>
+<text x="204" y="53" font-size="14.5" font-weight="700" fill="#0F1B2D">Cloud Storage</text>
+<text x="204" y="69" font-size="12.5" fill="#1F7A8C" font-weight="700">Keep raw files</text>
+<text x="204" y="83.5" font-size="11.5" fill="#5B6B80">bronze/eth_value_edges/</text>
+<text x="204" y="98" font-size="11.5" fill="#5B6B80">month=2025-01..03</text>
+<text x="204" y="112.5" font-size="11.5" fill="#5B6B80">bronze/contracts/</text>
+<text x="204" y="127" font-size="11.5" fill="#5B6B80">bronze/labels/</text>
+<text x="204" y="141.5" font-size="11.5" fill="#5B6B80">bronze/prices/</text>
+<text x="204" y="156" font-size="11.5" fill="#5B6B80">Parquet, one export per</text>
+<text x="204" y="170.5" font-size="11.5" fill="#5B6B80">month</text>
+</g>
+<g id="listener"><rect x="196" y="300" width="170" height="58" rx="6" fill="#FFFFFF" stroke="#1F7A8C" stroke-width="1.4"/>
+<text x="204" y="319" font-size="14.5" font-weight="700" fill="#0F1B2D">Listener on VM</text>
+<text x="204" y="335" font-size="12.5" fill="#1F7A8C" font-weight="700">Blocks to transfers</text>
+</g>
+<g id="redpanda"><rect x="196" y="366" width="170" height="70" rx="6" fill="#FFFFFF" stroke="#1F7A8C" stroke-width="1.4"/>
+<text x="204" y="385" font-size="14.5" font-weight="700" fill="#0F1B2D">Redpanda (Kafka)</text>
+<text x="204" y="401" font-size="12.5" fill="#1F7A8C" font-weight="700">Buffer live and replay</text>
+<text x="204" y="415.5" font-size="11.5" fill="#5B6B80">eth.transfers, .replay</text>
+</g>
+<g id="archive"><rect x="196" y="444" width="170" height="46" rx="6" fill="#FFFFFF" stroke="#1F7A8C" stroke-width="1.4"/>
+<text x="204" y="463" font-size="14.5" font-weight="700" fill="#0F1B2D">GCS stream archive</text>
+<text x="204" y="479" font-size="12.5" fill="#1F7A8C" font-weight="700">Every message read</text>
+</g>
+<g id="spark_silver"><rect x="392" y="34" width="172" height="166" rx="6" fill="#FFFFFF" stroke="#9FB3C8" stroke-width="1.4"/>
+<text x="400" y="53" font-size="14.5" font-weight="700" fill="#0F1B2D">Spark on Dataproc</text>
+<text x="400" y="69" font-size="12.5" fill="#1F7A8C" font-weight="700">Clean and conform</text>
+<text x="400" y="83.5" font-size="11.5" fill="#5B6B80">dedupe on edge_id, drop</text>
+<text x="400" y="98" font-size="11.5" fill="#5B6B80">dust</text>
+<text x="400" y="112.5" font-size="11.5" fill="#5B6B80">add ETH-eq and USD</text>
+<text x="400" y="127" font-size="11.5" fill="#5B6B80">tag contracts, date</text>
+<text x="400" y="141.5" font-size="11.5" fill="#5B6B80">labels</text>
+<text x="400" y="156" font-size="11.5" fill="#5B6B80">silver/transfers,</text>
+<text x="400" y="170.5" font-size="11.5" fill="#5B6B80">addresses, labels,</text>
+<text x="400" y="185" font-size="11.5" fill="#5B6B80">prices_daily</text>
+</g>
+<g id="spark_gold"><rect x="594" y="34" width="172" height="166" rx="6" fill="#FFFFFF" stroke="#9FB3C8" stroke-width="1.4"/>
+<text x="602" y="53" font-size="14.5" font-weight="700" fill="#0F1B2D">Spark on Dataproc</text>
+<text x="602" y="69" font-size="12.5" fill="#1F7A8C" font-weight="700">Expand hops, build</text>
+<text x="602" y="85" font-size="12.5" fill="#1F7A8C" font-weight="700">features</text>
+<text x="602" y="99.5" font-size="11.5" fill="#5B6B80">hops 1-3, hubs and</text>
+<text x="602" y="114" font-size="11.5" fill="#5B6B80">contracts terminal</text>
+<text x="602" y="128.5" font-size="11.5" fill="#5B6B80">gold/hop_edges</text>
+<text x="602" y="143" font-size="11.5" fill="#5B6B80">gold/wallet_features</text>
+<text x="602" y="157.5" font-size="11.5" fill="#5B6B80">gold/watchlist,</text>
+<text x="602" y="172" font-size="11.5" fill="#5B6B80">gold/alerts</text>
+</g>
+<g id="spark_stream"><rect x="594" y="330" width="172" height="96" rx="6" fill="#FFFFFF" stroke="#1F7A8C" stroke-width="1.4"/>
+<text x="602" y="349" font-size="14.5" font-weight="700" fill="#0F1B2D">Spark Streaming</text>
+<text x="602" y="365" font-size="12.5" fill="#1F7A8C" font-weight="700">Score live transfers</text>
+<text x="602" y="379.5" font-size="11.5" fill="#5B6B80">job on Dataproc</text>
+<text x="602" y="394" font-size="11.5" fill="#5B6B80">watchlist join</text>
+<text x="602" y="408.5" font-size="11.5" fill="#5B6B80">pass-through join</text>
+</g>
+<g id="neo4j"><rect x="794" y="34" width="184" height="58" rx="6" fill="#FFFFFF" stroke="#9FB3C8" stroke-width="1.4"/>
+<text x="802" y="53" font-size="14.5" font-weight="700" fill="#0F1B2D">Neo4j Aura</text>
+<text x="802" y="69" font-size="12.5" fill="#1F7A8C" font-weight="700">Graph, PageRank, paths</text>
+</g>
+<g id="atlas"><rect x="794" y="100" width="184" height="76" rx="6" fill="#FFFFFF" stroke="#9FB3C8" stroke-width="1.4"/>
+<text x="802" y="119" font-size="14.5" font-weight="700" fill="#0F1B2D">MongoDB Atlas</text>
+<text x="802" y="135" font-size="12.5" fill="#1F7A8C" font-weight="700">Serve alerts and</text>
+<text x="802" y="151" font-size="12.5" fill="#1F7A8C" font-weight="700">profiles</text>
+<text x="802" y="165.5" font-size="11.5" fill="#5B6B80">Atlas Search, MQL</text>
+</g>
+<g id="duckdb"><rect x="794" y="184" width="184" height="58" rx="6" fill="#FFFFFF" stroke="#9FB3C8" stroke-width="1.4"/>
+<text x="802" y="203" font-size="14.5" font-weight="700" fill="#0F1B2D">DuckDB</text>
+<text x="802" y="219" font-size="12.5" fill="#1F7A8C" font-weight="700">Backtest on gold Parquet</text>
+</g>
+<g id="ollama"><rect x="794" y="300" width="184" height="76" rx="6" fill="#FFFFFF" stroke="#1F7A8C" stroke-width="1.4"/>
+<text x="802" y="319" font-size="14.5" font-weight="700" fill="#0F1B2D">Ollama + MongoDB MCP</text>
+<text x="802" y="335" font-size="12.5" fill="#1F7A8C" font-weight="700">Explain each alert</text>
+<text x="802" y="349.5" font-size="11.5" fill="#5B6B80">qwen2.5:7b, local,</text>
+<text x="802" y="364" font-size="11.5" fill="#5B6B80">read-only</text>
+</g>
+<g id="streamlit"><rect x="794" y="400" width="184" height="76" rx="6" fill="#FFFFFF" stroke="#1F7A8C" stroke-width="1.4"/>
+<text x="802" y="419" font-size="14.5" font-weight="700" fill="#0F1B2D">Streamlit (Cloud Run)</text>
+<text x="802" y="435" font-size="12.5" fill="#1F7A8C" font-weight="700">Show alerts and results</text>
+<text x="802" y="449.5" font-size="11.5" fill="#5B6B80">reads Atlas, Neo4j, Parquet</text>
+</g>
+<path d="M176,72 L194,72" fill="none" stroke="#3A4A5E" stroke-width="1.6" marker-end="url(#ab)"/>
+<path d="M176,156 L194,156" fill="none" stroke="#3A4A5E" stroke-width="1.6" marker-end="url(#ab)"/>
+<path d="M176,233 L194,233" fill="none" stroke="#3A4A5E" stroke-width="1.6" marker-end="url(#ab)"/>
+<path d="M366,117 L390,117" fill="none" stroke="#3A4A5E" stroke-width="1.6" marker-end="url(#ab)"/>
+<text x="379" y="111" font-size="11" font-weight="700" fill="#3A4A5E" text-anchor="middle">read</text>
+<path d="M564,117 L592,117" fill="none" stroke="#3A4A5E" stroke-width="1.6" marker-end="url(#ab)"/>
+<path d="M766,63 L792,63" fill="none" stroke="#3A4A5E" stroke-width="1.6" marker-end="url(#ab)"/>
+<path d="M766,138 L778,138 L778,138 L792,138" fill="none" stroke="#3A4A5E" stroke-width="1.6" marker-end="url(#ab)"/>
+<path d="M766,180 L770,180 L770,213 L792,213" fill="none" stroke="#3A4A5E" stroke-width="1.6" marker-end="url(#ab)"/>
+<path d="M680,200 L680,328" fill="none" stroke="#3A4A5E" stroke-width="1.6" marker-end="url(#ab)"/>
+<text x="688" y="262" font-size="11" font-weight="700" fill="#3A4A5E" text-anchor="start">watchlist</text>
+<path d="M176,329 L194,329" fill="none" stroke="#1F7A8C" stroke-width="1.6" marker-end="url(#at)"/>
+<path d="M281,358 L281,364" fill="none" stroke="#1F7A8C" stroke-width="1.6" marker-end="url(#at)"/>
+<path d="M366,395 L592,395" fill="none" stroke="#1F7A8C" stroke-width="1.6" marker-end="url(#at)"/>
+<text x="480" y="389" font-size="11" font-weight="700" fill="#1F7A8C" text-anchor="middle">eth.transfers</text>
+<path d="M766,360 L786,360 L786,160 L792,160" fill="none" stroke="#1F7A8C" stroke-width="1.6" marker-end="url(#at)"/>
+<text x="782" y="300" font-size="11" font-weight="700" fill="#1F7A8C" text-anchor="end">alerts</text>
+<path d="M680,426 L680,467 L368,467" fill="none" stroke="#1F7A8C" stroke-width="1.6" marker-end="url(#at)"/>
+<text x="523" y="461" font-size="11" font-weight="700" fill="#1F7A8C" text-anchor="middle">archive</text>
+<path d="M978,125 L990,125 L990,330 L980,330" fill="none" stroke="#1F7A8C" stroke-width="1.6" marker-end="url(#at)" marker-start="url(#at)"/>
+<text x="984" y="276" font-size="11" font-weight="700" fill="#1F7A8C" text-anchor="end">MCP</text>
+<path d="M886,376 L886,398" fill="none" stroke="#1F7A8C" stroke-width="1.6" marker-end="url(#at)"/>
+<text x="894" y="393" font-size="11" font-weight="700" fill="#1F7A8C" text-anchor="start">ask()</text>
+<text x="8" y="514" font-size="11.5" fill="#5B6B80">Google Cloud us-central1: Dataproc ftm-spark (12 vCPU) and VM ftm-kafka (2 vCPU). Dark arrows: batch. Teal: stream and serving. Run: bash infra/run_all.sh</text>
+</svg>

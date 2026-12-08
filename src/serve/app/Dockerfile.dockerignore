@@ -1,0 +1,12 @@
+# BuildKit reads <Dockerfile>.dockerignore next to the Dockerfile. Keep the build context small.
+**
+!src/**
+!data/eda/**
+!data/parquet/seeds.parquet
+!data/parquet/watchlist.parquet
+!data/parquet/subgraph_edges.parquet
+!queries/**
+!docs/**
+**/__pycache__
+**/*.pyc
+.env

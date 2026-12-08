@@ -1,0 +1,230 @@
+{
+  "population": {
+    "wallets": 3057,
+    "edges_kept": 4604,
+    "cutoff": "2025-02-26 00:00:00+00:00",
+    "fbi_reached": 51,
+    "fbi_total": 51,
+    "by_hop": {
+      "1": 41,
+      "2": 709,
+      "3": 2307
+    },
+    "fbi_by_hop": {
+      "1": 40,
+      "2": 2,
+      "3": 9
+    },
+    "train": {
+      "n": 2132,
+      "pos": 40
+    },
+    "test": {
+      "n": 925,
+      "pos": 11
+    }
+  },
+  "features": [
+    "hop",
+    "dwell_min",
+    "out_in",
+    "log_eth_in",
+    "log_eth_out",
+    "n_senders",
+    "n_receivers",
+    "n_in",
+    "n_out",
+    "log_ppr",
+    "frac_from_exploiter",
+    "log_max_in",
+    "is_contract"
+  ],
+  "illicit_conduit": {
+    "logistic_regression": {
+      "n": 925,
+      "positives": 11,
+      "precision": 0.846,
+      "recall": 1.0,
+      "roc_auc": 1.0,
+      "avg_precision": 1.0,
+      "confusion": {
+        "tn": 912,
+        "fp": 2,
+        "fn": 0,
+        "tp": 11
+      },
+      "precision_at_k": {
+        "k": 11,
+        "value": 1.0
+      },
+      "coefficients": {
+        "log_max_in": 1.694,
+        "log_eth_in": 1.243,
+        "is_contract": -1.123,
+        "log_eth_out": -0.921,
+        "log_ppr": 0.811,
+        "n_in": -0.514,
+        "hop": 0.483,
+        "frac_from_exploiter": 0.414,
+        "n_out": 0.26,
+        "out_in": -0.138,
+        "n_receivers": 0.136,
+        "n_senders": -0.058,
+        "dwell_min": 0.052
+      }
+    },
+    "gradient_boosting": {
+      "n": 925,
+      "positives": 11,
+      "precision": 1.0,
+      "recall": 1.0,
+      "roc_auc": 1.0,
+      "avg_precision": 1.0,
+      "confusion": {
+        "tn": 914,
+        "fp": 0,
+        "fn": 0,
+        "tp": 11
+      },
+      "precision_at_k": {
+        "k": 11,
+        "value": 1.0
+      },
+      "feature_importance": {
+        "log_max_in": 0.839,
+        "log_eth_in": 0.073,
+        "is_contract": 0.045,
+        "n_out": 0.012,
+        "log_eth_out": 0.011,
+        "out_in": 0.009,
+        "n_receivers": 0.006,
+        "dwell_min": 0.005,
+        "hop": 0.0,
+        "n_senders": 0.0,
+        "n_in": 0.0,
+        "log_ppr": 0.0,
+        "frac_from_exploiter": 0.0
+      }
+    }
+  },
+  "illicit_conduit_hop2plus_cv5": {
+    "logistic_regression": {
+      "n": 3016,
+      "positives": 11,
+      "precision": 0.846,
+      "recall": 1.0,
+      "roc_auc": 1.0,
+      "avg_precision": 0.992,
+      "confusion": {
+        "tn": 3003,
+        "fp": 2,
+        "fn": 0,
+        "tp": 11
+      },
+      "precision_at_k": {
+        "k": 11,
+        "value": 0.909
+      }
+    },
+    "gradient_boosting": {
+      "n": 3016,
+      "positives": 11,
+      "precision": 0.909,
+      "recall": 0.909,
+      "roc_auc": 0.909,
+      "avg_precision": 0.901,
+      "confusion": {
+        "tn": 3004,
+        "fp": 1,
+        "fn": 1,
+        "tp": 10
+      },
+      "precision_at_k": {
+        "k": 11,
+        "value": 0.909
+      }
+    }
+  },
+  "baseline_ppr_precision_at_k": {
+    "k": 11,
+    "value": 0.909
+  },
+  "behaviour_pass_through": {
+    "label_counts": {
+      "unclear": 2400,
+      "pass_through_conduit": 593,
+      "exit_service": 33,
+      "likely_innocent_recipient": 31
+    },
+    "features": [
+      "hop",
+      "n_senders",
+      "n_receivers",
+      "n_in",
+      "log_ppr",
+      "log_eth_in",
+      "frac_from_exploiter",
+      "is_contract"
+    ],
+    "logistic_regression": {
+      "n": 925,
+      "positives": 177,
+      "precision": 0.838,
+      "recall": 0.994,
+      "roc_auc": 0.986,
+      "avg_precision": 0.909,
+      "confusion": {
+        "tn": 714,
+        "fp": 34,
+        "fn": 1,
+        "tp": 176
+      },
+      "precision_at_k": {
+        "k": 177,
+        "value": 0.87
+      },
+      "coefficients": {
+        "hop": -4.576,
+        "frac_from_exploiter": -1.444,
+        "n_senders": -0.702,
+        "log_eth_in": -0.591,
+        "is_contract": -0.503,
+        "n_in": 0.337,
+        "n_receivers": -0.148,
+        "log_ppr": 0.056
+      }
+    },
+    "gradient_boosting": {
+      "n": 925,
+      "positives": 177,
+      "precision": 0.914,
+      "recall": 0.96,
+      "roc_auc": 0.996,
+      "avg_precision": 0.982,
+      "confusion": {
+        "tn": 732,
+        "fp": 16,
+        "fn": 7,
+        "tp": 170
+      },
+      "precision_at_k": {
+        "k": 177,
+        "value": 0.927
+      },
+      "feature_importance": {
+        "n_receivers": 0.903,
+        "log_ppr": 0.05,
+        "log_eth_in": 0.032,
+        "n_in": 0.009,
+        "n_senders": 0.004,
+        "hop": 0.002,
+        "frac_from_exploiter": 0.001,
+        "is_contract": 0.0
+      }
+    }
+  },
+  "phemex": {
+    "files_found": [],
+    "status": "not run: no Phemex edges in data/gold/ at run time"
+  }
+}

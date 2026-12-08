@@ -1,0 +1,14 @@
+{
+  "_comment": "Read-only MongoDB MCP server for the AI step. src/ai/mcp_bridge.py starts the same command over stdio and sets MDB_MCP_CONNECTION_STRING from MONGODB_URI_READER in .env (default mongodb://localhost:27017/?directConnection=true, the local ftm-atlas container). Any MCP client (Ollama bridge, an IDE, a desktop client) can use this block. On Windows use npx.cmd as the command.",
+  "mcpServers": {
+    "mongodb-aml": {
+      "command": "npx",
+      "args": ["-y", "mongodb-mcp-server", "--readOnly"],
+      "env": {
+        "MDB_MCP_CONNECTION_STRING": "${MONGODB_URI_READER}",
+        "MDB_MCP_READ_ONLY": "true",
+        "MDB_MCP_TELEMETRY": "disabled"
+      }
+    }
+  }
+}

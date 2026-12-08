@@ -11,6 +11,7 @@ import json
 import math
 
 TOPIC = "eth.transfers"
+REPLAY_TOPIC = "eth.transfers.replay"
 DEFAULT_BOOTSTRAP = "localhost:19092"
 
 EDGE_COLUMNS = [
@@ -24,6 +25,14 @@ EDGE_COLUMNS = [
     "amount",           # float, human units
     "source_table",     # 'traces' | 'token_transfers' | 'live_block'
 ]
+
+# Optional fields. Sent when known; Spark reads them as nullable.
+#   edge_id    memo Section 4: tx_hash + ':' + (trace_address or 'log' + log_index).
+#              Live top-level ETH = root call, trace_address '' -> 'tx_hash:'.
+#              Live token log     -> 'tx_hash:log<idx>'.
+#              Replay rows without trace/log ids -> 'tx_hash:r<n>' (n = ordinal in tx).
+#   block_hash lets silver drop edges from orphaned (reorged) blocks.
+OPTIONAL_COLUMNS = ["edge_id", "block_hash"]
 
 WATCHLIST_COLUMNS = ["address", "risk_score", "hop", "seed_category", "seed_source"]
 
@@ -40,7 +49,7 @@ def ts_to_iso(ts) -> str:
 def edge_to_json(rec: dict) -> bytes:
     """Serialize one edge dict to compact UTF-8 JSON (NaN -> null)."""
     out = {}
-    for c in EDGE_COLUMNS:
+    for c in EDGE_COLUMNS + [c for c in OPTIONAL_COLUMNS if rec.get(c) is not None]:
         v = rec.get(c)
         if c == "block_timestamp" and v is not None:
             v = ts_to_iso(v)

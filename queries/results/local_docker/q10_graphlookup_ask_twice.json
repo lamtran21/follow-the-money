@@ -1,0 +1,32 @@
+{
+  "query": "Q10 $graphLookup ask-it-twice",
+  "ran_at": "2026-12-08T20:59:54.160975+00:00",
+  "runtime_ms": {
+    "kept_edges": 1894.7,
+    "raw_edges": 2553.3
+  },
+  "checks": {
+    "result": {
+      "wallets": 7161,
+      "hop1": 2372,
+      "hop2": 4789
+    },
+    "expected": {
+      "wallets": 7161,
+      "hop1": 2372,
+      "hop2": 4789
+    },
+    "pass": true,
+    "raw_edges_contrast": {
+      "edges": 17447,
+      "result": {
+        "wallets": 7703,
+        "hop1": 2372,
+        "hop2": 5331
+      },
+      "extra_wallets_vs_kept": 542
+    },
+    "edges_bybit_docs": 12394,
+    "seeds": 52
+  }
+}

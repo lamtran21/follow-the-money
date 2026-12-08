@@ -1,0 +1,6 @@
+exit,name,category,hop_min,bybit_senders,transfers,bybit_eth_eq_in,senders_on_fbi_paths,fbi_paths
+0xd37bbe5744d730a1d98d8dc97c42f0ca46ad7146,THORChain: THORChain Router v4.1.1,router,2,103,305,23309.4,103,135
+0x111111125421ca6dc452d289314280a0f8842a65,1inch: Aggregation Router V6,dex,2,20,46,1727.7,12,13
+0x1231deb6f5749ef6ce6943a275a1d3e7486f4eae,LI.FI: LiFi Diamond,router,2,10,119,1233.5,10,17
+0x9008d19f58aabd9ed0d60971565aa8510560ab41,CoW Protocol: GPv2Settlement,dex,2,4,7,710.4,4,7
+0x3fc91a3afd70395cd496c647d5a6cc9d4b2b7fad,Uniswap: Universal Router v1.2,dex,2,2,2,30.4,2,2
