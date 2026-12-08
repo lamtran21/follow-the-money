@@ -1,0 +1,3 @@
+is_contract,wallets,forwarded_in_window,median_dwell_h,p90_dwell_h,median_out_in,share_ratio_0_95_1_05
+True,4,4,0.0,0.1,3.005,0.0
+False,2368,2368,0.08,0.5,1.0,0.917

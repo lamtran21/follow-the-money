@@ -1,0 +1,15 @@
+{
+ "tag": "skeleton",
+ "short": "Streaming skeleton (Redpanda → Spark) in progress.",
+ "rowLabel": "skeleton (status pending)",
+ "q3": "Skeleton in progress; not yet run on live data",
+ "issue": "No live alerts yet",
+ "notes": "pending",
+ "steps": [
+  ["Block source", "Alchemy WebSocket newHeads, or replay of Bybit edges", "Pending", "planned"],
+  ["Redpanda (Kafka)", "Topic eth.transfers in local Docker", "Pending", "planned"],
+  ["Spark Streaming", "Parse, watermark, broadcast join to watchlist", "Pending", "planned"],
+  ["Alerts", "Parquet sink now; MongoDB Atlas next", "Pending", "planned"],
+  ["Claude + Streamlit", "Explain alerts via MongoDB MCP; dashboard", "Planned", "planned"]
+ ]
+}

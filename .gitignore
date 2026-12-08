@@ -1,0 +1,13 @@
+.env
+*.pyc
+__pycache__/
+.venv/
+node_modules/
+data/stream/
+data/raw/
+data/gold/*.parquet
+data/parquet/edges_raw.parquet
+spark-warehouse/
+metastore_db/
+*.log
+slides/build/node_modules/

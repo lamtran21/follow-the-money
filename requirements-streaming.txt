@@ -1,0 +1,10 @@
+# Streaming half: Redpanda/Kafka -> Spark Structured Streaming -> alerts
+# Spark 3.5.x / Scala 2.12; pass the matching Kafka connector at submit time:
+#   --packages org.apache.spark:spark-sql-kafka-0-10_2.12:3.5.3
+pyspark==3.5.3
+confluent-kafka>=2.4
+pandas>=2.0
+pyarrow>=14
+websockets>=12
+requests>=2.31
+pymongo>=4.6        # optional MongoDB sink (only used if MONGODB_URI is set)
