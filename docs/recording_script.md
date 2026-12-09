@@ -108,7 +108,7 @@ python -m src.ai.chat "Why was 0x36ed3c0213565530c35115d93a80f9c04d94e4cb flagge
    ```
    - Say: "Its MQL returns `[[ai_mql]]`."
 4. Switch to `docs/ai_validation.md`: the validation table.
-   - Say: "`[[ai_clean_pct]]`% of `[[ai_n]]` explanations have zero factual errors. Kappa against my 30 hand labels is `[[ai_kappa]]`."
+   - Say: "`[[ai_clean_pct]]`% of `[[ai_n]]` explanations have zero factual errors. Of `[[ai_cited]]` numbers the model cited, `[[ai_wrong]]` were outside the facts."
 
 ### 10:15-11:30 Repo walkthrough (75 s)
 

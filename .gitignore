@@ -15,3 +15,4 @@ slides/build/node_modules/
 # Aura credential downloads
 Neo4j-*.txt
 *credentials*.txt
+infra/.watchdog_state.json

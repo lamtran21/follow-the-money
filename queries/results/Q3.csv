@@ -1,0 +1,5 @@
+method,wallets,at_hop1,at_hop2,runtime_s,source
+q3_spark_sql_staged,7161,2372,4789,308,infra/dataproc/logs (q3_hop_expansion h2)
+gold_hops_ask_twice_dataframe,7161,2372,4789,1278,infra/dataproc/logs (gold_hops ask_twice)
+bigquery_staged_sql_F10,7161,2372,4789,,findings.md F10
+duckdb_recursive_F10,7161,2372,4789,,findings.md F10

@@ -1,35 +1,25 @@
 ---
 name: ask-it-twice
-description: Recompute the project's key number (7,161 distinct non-seed wallets within 2 hops of the Bybit seeds) in MQL through the read-only MongoDB MCP tools, and report the exact query. Use when asked to verify a count against another method.
+description: Recompute the project's key count (distinct non-seed wallets within 2 hops of the Bybit seeds) in MQL through the read-only MongoDB MCP tools, and report the exact query. Use when asked to verify a count against another method.
 ---
 
-# Ask it twice: the 7,161 number in MQL
+# Ask it twice: the 2-hop wallet count in MQL
 
 **Used by:** `src/ai/validate.py` part (d), and the terminal demo `python -m src.ai.chat`.
-**Expected answer:** 7,161 distinct non-seed wallets within 2 hops of the Bybit seeds, Feb 21 – Mar 10 2025. BigQuery SQL, DuckDB recursive walk, Spark SQL, Neo4j Cypher and MQL must agree.
+**Check:** `src/ai/validate.py` compares the model's answer with the count from BigQuery SQL, DuckDB, Spark SQL and Neo4j Cypher. The expected number is kept in the validator only, so the model computes it from the data.
 
 ## Facts the query needs
 
-- `aml.edges_bybit` holds every kept transfer of the Bybit hop expansion. It is already time-respecting and pruned (no expansion through contracts or hubs). `hop` is 1 or 2.
-- The Bybit seeds are the 52 documents in `aml.wallet_profiles` with `is_bybit_seed: true` (51 FBI wallets and the exploiter).
-- Seeds also receive funds (the exploiter paid the FBI wallets), so the count must exclude seeds.
+- `aml.edges_bybit` holds every kept transfer of the Bybit hop expansion. It is already time-respecting and pruned (no expansion through contracts or hubs). Fields: `from`, `to`, `hop` (1 or 2).
+- The Bybit seeds are the documents in `aml.wallet_profiles` with `is_bybit_seed: true`. `_id` is the address.
+- Seeds also receive funds (the exploiter paid other seed wallets), so the count must exclude seeds.
 
-## Steps
+## Method
 
-1. `count` wallet_profiles `{"is_bybit_seed": true}`. Expect 52.
-2. `aggregate` on edges_bybit:
-
-```json
-[
-  {"$lookup": {"from": "wallet_profiles", "localField": "to", "foreignField": "_id", "as": "w"}},
-  {"$match": {"w.is_bybit_seed": {"$ne": true}}},
-  {"$group": {"_id": "$to"}},
-  {"$count": "wallets"}
-]
-```
-
-   A `$graphLookup` from the seeds over edges_bybit (`connectFromField: "to"`, `connectToField: "from"`, `maxDepth: 1`) gives the same set.
-3. Report the number returned by the tool and paste the pipeline. If it differs from 7,161, report both numbers and the reason. Never adjust the number by hand.
+1. Use `aggregate` on `edges_bybit`. A `find` with a limit returns a sample and gives no count.
+2. Exclude receivers that are Bybit seeds (join `to` to `wallet_profiles._id` and keep documents where `is_bybit_seed` is not true).
+3. Count distinct receivers (`to`): group by `to`, then count the groups.
+4. Report the number returned by the tool and paste the pipeline you ran. Never adjust the number by hand.
 
 ## Rule
 

@@ -1,0 +1,15 @@
+{
+  "question": "unlisted wallet receives from watchlist/list wallet, forwards 95-105% within 60 min",
+  "edges_replayed": 11248,
+  "S_size": 2705,
+  "batch_duckdb_alerts": 2000,
+  "batch_duckdb_wallets": 1013,
+  "stream_spark_alerts": 2000,
+  "stream_spark_wallets": 1013,
+  "batch_minus_stream": 0,
+  "stream_minus_batch": 0,
+  "batch_runtime_s": 0.43,
+  "stream_dwell_s_median": 252.0,
+  "stream_ratio_median": 0.9999976880829456,
+  "equal": true
+}

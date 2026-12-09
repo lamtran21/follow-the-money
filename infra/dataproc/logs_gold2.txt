@@ -1,0 +1,11 @@
+[metrics] gold_hops/prod window = ['2025-01-23 00:00:00', '2025-04-01 00:00:00']
+[metrics] gold_hops/prod input_rows = 114194719
+[metrics] gold_hops/prod seeds = {'phemex_2025_01_23': 5, 'infini_2025_02_24': 2, 'bybit_2025_02_21': 52}
+[hop] prod {'hop': 1, 'frontier_in': 59, 'edge_keys_kept': 4602, 'new_wallets': 2420, 'next_frontier': 2420, 'seconds': 119.4}
+[hop] prod {'hop': 2, 'frontier_in': 2420, 'edge_keys_kept': 8064, 'new_wallets': 4895, 'next_frontier': 4998, 'seconds': 345.4, 'pruned_hubs': 12, 'pruned_contracts': 16, 'pruned_labelled': 1, 'expanded': 2403}
+submit wall gold_hops.py --run prod: 1173 s
+[metrics] gold_hops/backtest_a window = ['2025-02-21 00:00:00', '2025-04-01 00:00:00']
+[metrics] gold_hops/backtest_a input_rows = 64537760
+[metrics] gold_hops/backtest_a seeds = {'bybit_2025_02_21': 1}
+[hop] backtest_a {'hop': 1, 'frontier_in': 1, 'edge_keys_kept': 62, 'new_wallets': 57, 'next_frontier': 57, 'seconds': 80.1}
+[hop] backtest_a {'hop': 2, 'frontier_in': 57, 'edge_keys_kept': 3853, 'new_wallets': 2061, 'next_frontier': 2067, 'seconds': 237.1, 'pruned_hubs': 0, 'pruned_contracts': 0, 'pruned_labelled': 0, 'expanded': 57}

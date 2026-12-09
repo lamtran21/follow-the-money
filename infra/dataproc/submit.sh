@@ -13,6 +13,6 @@ LOG="$(dirname "$0")/logs/${S%.py}_$(date -u +%Y%m%dT%H%M%S).log"
 T0=$(date +%s)
 gcloud dataproc jobs submit pyspark "$B/code/$S" \
   --account=llamatrn212@gmail.com --project=project-2ca76245-f5c5-4ca6-924 \
-  --cluster="$CLUSTER" --region="$REGION" --py-files="$B/code/sparkjob.py" --files="$B/code/q4_passthrough_base_rate.sql" \
+  --cluster="$CLUSTER" --region="$REGION" --properties="${PROPS:-spark.sql.shuffle.partitions=96,spark.driver.memory=8g,spark.sql.autoBroadcastJoinThreshold=-1,spark.sql.adaptive.autoBroadcastJoinThreshold=-1}" --py-files="$B/code/sparkjob.py" --files="$B/code/q4_passthrough_base_rate.sql" \
   -- --base "$B" "$@" 2>&1 | tee "$LOG" | grep -E "^\[metrics\]|^\[hop\]|Error|Traceback|state:|finished" || true
 echo "submit wall ${S} $*: $(( $(date +%s) - T0 )) s" | tee -a "$LOG"

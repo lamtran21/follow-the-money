@@ -56,21 +56,34 @@ def main():
     e = (br.withColumn("edge_id", F.when(F.col("source_table") == "traces",
                                          F.concat_ws(":", "tx_hash", F.coalesce("trace_address", F.lit(""))))
                        .otherwise(F.concat(F.col("tx_hash"), F.lit(":log"), F.col("log_index").cast("string"))))
-         .dropDuplicates(["edge_id"])
          .join(F.broadcast(tok), "asset")
          .withColumn("amount", F.col("value_raw").cast("double") / F.pow(F.lit(10.0), F.col("dec")))
          .withColumn("block_date", F.to_date("block_timestamp")))
-    e = e.persist()
-    m["deduped_rows"] = e.count()
 
-    # 3. wrapper ratios from mints: wrapper minted (from 0x0) to R, underlying sent by R, same tx
+    # 1. dedupe on edge_id. Check first with a narrow shuffle of one 64-bit hash per row (~1 GB for 154M
+    #    rows); run the full-width dropDuplicates only when duplicates exist. The first Dataproc run
+    #    (2026-12-08) did a full-width dropDuplicates + persist: 33 GB shuffle and a 154M-row cache on
+    #    pd-standard disks; the job had not finished after 2.4 h.
+    n_hash = e.select(F.xxhash64("edge_id").alias("h")).distinct().count()
+    m["distinct_edge_id_hashes"] = n_hash
+    if n_hash < m.m["bronze_rows"]:
+        e = e.dropDuplicates(["edge_id"])
+        m["dedupe"] = "dropDuplicates applied"
+    else:
+        m["dedupe"] = "no duplicate edge_id; dropDuplicates skipped"
+
+    # 3. wrapper ratios from mints: wrapper minted (from 0x0) to R, underlying sent by R, same tx.
+    #    Only rows in mint transactions are read twice (broadcast semi-join on the mint tx hashes).
     mints = (e.where((F.col("from_address") == ZERO) & F.col("symbol").isin(list(RATIO_UNDERLYING)))
-             .groupBy("tx_hash", "to_address", "symbol").agg(F.sum("amount").alias("minted"), F.count("*").alias("n")))
+             .groupBy("tx_hash", "to_address", "symbol").agg(F.sum("amount").alias("minted"), F.count("*").alias("n"))
+             .where("n = 1")).persist()
+    m["wrapper_mint_rows"] = mints.count()
     und_map = sp.createDataFrame(list(RATIO_UNDERLYING.items()), "symbol string, und string")
-    und = (e.groupBy(F.col("tx_hash").alias("u_tx"), F.col("from_address").alias("u_from"),
-                     F.col("symbol").alias("u_sym"))
+    und = (e.where(F.col("symbol").isin(list(set(RATIO_UNDERLYING.values()))))
+           .join(F.broadcast(mints.select(F.col("tx_hash").alias("u_tx")).distinct()), F.col("tx_hash") == F.col("u_tx"))
+           .groupBy("u_tx", F.col("from_address").alias("u_from"), F.col("symbol").alias("u_sym"))
            .agg(F.sum("amount").alias("sent"), F.count("*").alias("nu")))
-    r = (mints.where("n = 1").join(F.broadcast(und_map), "symbol")
+    r = (mints.join(F.broadcast(und_map), "symbol")
          .join(und.where("nu = 1"), (F.col("tx_hash") == F.col("u_tx")) & (F.col("to_address") == F.col("u_from"))
                & (F.col("und") == F.col("u_sym")))
          .select("symbol", "und", (F.col("sent") / F.col("minted")).alias("ratio"))
@@ -91,7 +104,8 @@ def main():
               for s in RATIO_UNDERLYING]
     rdf = sp.createDataFrame(ratios, "symbol string, eth_per_token double, n_mint_txs long, underlying string, "
                                      "underlying_per_token double")
-    rdf.coalesce(1).write.mode("overwrite").parquet(f"{a.base}/silver/asset_ratios")
+    rdf.withColumn("months", F.lit(a.months or "all")).coalesce(1).write.mode("overwrite").parquet(
+        f"{a.base}/silver/asset_ratios/months={a.months or 'all'}")
     m["asset_ratios"] = {x[0]: {"eth_per_token": round(x[1], 5), "n_mint_txs": x[2]} for x in ratios}
 
     # 4. prices
@@ -111,14 +125,16 @@ def main():
         F.col("from_address").alias("from"), F.col("to_address").alias("to"), "asset", "symbol", "amount",
         eth_eq.alias("eth_eq"), usd.alias("usd"), "source_table", "trace_type",
         (eth_eq < 1e-9).alias("is_dust"), "block_date")
-    m["missing_eth_price_rows"] = e.where("eth_usd is null").count()
-    (out.repartition("block_date").write.mode("overwrite").partitionBy("block_date")
+    # no repartition: a full-width shuffle of 154M rows costs more than the extra small files
+    (out.write.mode("overwrite").partitionBy("block_date")
      .parquet(f"{a.base}/silver/transfers"))
     s = sp.read.parquet(f"{a.base}/silver/transfers")
     if a.months:
         s = s.where(F.date_format("block_date", "yyyy-MM").isin(a.months.split(",")))
     agg = s.agg(F.count("*").alias("n"), F.sum(F.col("is_dust").cast("int")).alias("dust"),
-                F.sum("eth_eq").alias("eth_eq"), F.countDistinct("block_date").alias("days")).first()
+                F.sum("eth_eq").alias("eth_eq"), F.countDistinct("block_date").alias("days"),
+                F.sum(F.col("eth_eq").isNull().cast("int")).alias("no_price")).first()
+    m["missing_eth_eq_rows"] = agg.no_price
     m["silver_rows"] = agg.n
     m["dust_rows"] = agg.dust
     m["days"] = agg.days

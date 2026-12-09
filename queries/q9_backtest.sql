@@ -44,29 +44,24 @@ FROM feats f JOIN bt b ON run_of(f.filename) = b.run
 LEFT JOIN pos p ON p.bt = b.bt AND p.address = f.address
 WHERE NOT f.is_seed;
 
+-- diagnostic second ranking: tainted ETH-eq received (no behaviour weight)
+CREATE OR REPLACE TABLE ranked_taint AS
+SELECT bt, address, is_pos, ROW_NUMBER() OVER (PARTITION BY bt ORDER BY taint_eth_eq DESC, address) AS rk FROM ranked;
+
 CREATE OR REPLACE TABLE naive AS
 SELECT b.bt, n.address, n.hop_min, n.first_tainted_ts < b.list_ts AS before_list
 FROM read_parquet('data/gold/backtest/naive_hop_nodes_*.parquet', filename = true) n
 JOIN bt b ON regexp_extract(n.filename, 'naive_hop_nodes_(.*)\.parquet', 1) = b.bt
 WHERE NOT n.is_seed;
 
-CREATE OR REPLACE TABLE summary AS
+CREATE OR REPLACE TABLE summary_base AS
 SELECT b.bt, b.incident_id,
   (SELECT COUNT(*) FROM pos WHERE pos.bt = b.bt) AS positives,
   (SELECT COUNT(*) FROM reach r WHERE r.bt = b.bt AND r.is_pos AND r.hop_min <= 1) AS found_hop1,
   (SELECT COUNT(*) FROM reach r WHERE r.bt = b.bt AND r.is_pos AND r.hop_min <= 2) AS found_hop2,
   (SELECT COUNT(*) FROM reach r WHERE r.bt = b.bt AND r.is_pos AND r.hop_min <= 3) AS found_hop3,
   (SELECT COUNT(*) FROM reach r WHERE r.bt = b.bt AND r.is_pos AND r.before_list) AS found_before_list,
-  ROUND(found_hop1 / positives, 3) AS recall_hop1,
-  ROUND(found_hop2 / positives, 3) AS recall_hop2,
-  ROUND(found_hop3 / positives, 3) AS recall_hop3,
-  ROUND(found_before_list / positives, 3) AS recall_before_list,
   (SELECT ROUND(median(lead_h), 1) FROM reach r WHERE r.bt = b.bt AND r.is_pos AND r.before_list) AS median_lead_h,
-  (SELECT ROUND(median(lead_h) / 24, 2) FROM reach r WHERE r.bt = b.bt AND r.is_pos AND r.before_list) AS median_lead_days,
-  (SELECT ROUND(AVG(is_pos::INT), 3) FROM ranked k WHERE k.bt = b.bt AND k.rk <= positives) AS precision_at_positives,
-  (SELECT ROUND(AVG(is_pos::INT), 3) FROM ranked k WHERE k.bt = b.bt AND k.rk <= 51) AS precision_at_51,
-  (SELECT ROUND(AVG(is_pos::INT), 3) FROM ranked k WHERE k.bt = b.bt AND k.rk <= 100) AS precision_at_100,
-  (SELECT ROUND(AVG(is_pos::INT), 3) FROM ranked k WHERE k.bt = b.bt AND k.rk <= 500) AS precision_at_500,
   (SELECT COUNT(*) FROM reach r WHERE r.bt = b.bt) AS reached_total,
   (SELECT COUNT(*) FROM reach r WHERE r.bt = b.bt AND r.before_list) AS reached_before_list,
   (SELECT COUNT(*) FROM ranked k JOIN reach r USING (bt, address) WHERE k.bt = b.bt AND k.risk_score >= 0.9
@@ -74,9 +69,26 @@ SELECT b.bt, b.incident_id,
   (SELECT COUNT(*) FROM ranked k JOIN reach r USING (bt, address) WHERE k.bt = b.bt AND k.risk_score >= 0.9
      AND r.before_list AND k.is_pos) AS queue_hits_before_list,
   (SELECT COUNT(*) FROM naive n WHERE n.bt = b.bt AND n.before_list) AS naive_reached_before_list,
-  (SELECT COUNT(*) FROM naive n WHERE n.bt = b.bt) AS naive_reached_total,
-  ROUND(naive_reached_before_list / NULLIF(queue_risk_ge_0_9_before_list, 0), 1) AS queue_reduction_factor
+  (SELECT COUNT(*) FROM naive n WHERE n.bt = b.bt) AS naive_reached_total
 FROM bt b;
+
+CREATE OR REPLACE TABLE summary AS
+SELECT s.*,
+  ROUND(found_hop1 / positives, 3) AS recall_hop1,
+  ROUND(found_hop2 / positives, 3) AS recall_hop2,
+  ROUND(found_hop3 / positives, 3) AS recall_hop3,
+  ROUND(found_before_list / positives, 3) AS recall_before_list,
+  ROUND(median_lead_h / 24, 2) AS median_lead_days,
+  (SELECT ROUND(AVG(is_pos::INT), 3) FROM ranked k WHERE k.bt = s.bt AND k.rk <= s.positives) AS precision_at_positives,
+  (SELECT ROUND(AVG(is_pos::INT), 3) FROM ranked k WHERE k.bt = s.bt AND k.rk <= 51) AS precision_at_51,
+  (SELECT ROUND(AVG(is_pos::INT), 3) FROM ranked k WHERE k.bt = s.bt AND k.rk <= 100) AS precision_at_100,
+  (SELECT ROUND(AVG(is_pos::INT), 3) FROM ranked k WHERE k.bt = s.bt AND k.rk <= 500) AS precision_at_500,
+  (SELECT ROUND(AVG(is_pos::INT), 3) FROM ranked_taint k WHERE k.bt = s.bt AND k.rk <= 51) AS precision_at_51_by_taint,
+  (SELECT ROUND(AVG(is_pos::INT), 3) FROM ranked_taint k WHERE k.bt = s.bt AND k.rk <= 100) AS precision_at_100_by_taint,
+  (SELECT ROUND(AVG(is_pos::INT), 3) FROM ranked_taint k WHERE k.bt = s.bt AND k.rk <= 500) AS precision_at_500_by_taint,
+  ROUND(reached_before_list / NULLIF(naive_reached_before_list, 0), 3) AS pruned_over_naive_before_list,
+  ROUND(naive_reached_before_list / NULLIF(queue_risk_ge_0_9_before_list, 0), 1) AS queue_reduction_factor
+FROM summary_base s;
 
 -- queue per day before the list: pruned risk >= 0.9 vs naive
 CREATE OR REPLACE TABLE queue_daily AS

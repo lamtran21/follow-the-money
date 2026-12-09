@@ -1,0 +1,20 @@
+{
+  "model": "qwen2.5:7b",
+  "gen_tokens_per_s": 3.18,
+  "prompt_tokens_per_s": 19.8,
+  "tool_round_trip_s": 93.4,
+  "tool_calls": [
+    {
+      "name": "count",
+      "arguments": {
+        "collection": "wallet_profiles",
+        "query": {
+          "features.risk_score": {
+            "$gte": 0.9
+          }
+        }
+      }
+    }
+  ],
+  "answer": "The number of wallets in wallet_profiles with features.risk_score >= 0.9 is 832."
+}

@@ -1,0 +1,20 @@
+{
+  "model": "qwen2.5:3b",
+  "gen_tokens_per_s": 11.99,
+  "prompt_tokens_per_s": 78.4,
+  "tool_round_trip_s": 42.3,
+  "tool_calls": [
+    {
+      "name": "count",
+      "arguments": {
+        "collection": "wallet_profiles",
+        "query": {
+          "features.risk_score": {
+            "$gte": 0.9
+          }
+        }
+      }
+    }
+  ],
+  "answer": "832 wallets in wallet_profiles have features.risk_score >= 0.9."
+}

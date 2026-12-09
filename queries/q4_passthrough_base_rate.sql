@@ -15,7 +15,7 @@ fin AS (SELECT dst AS address, MIN(ts) AS first_in_ts, SUM(eth_eq) AS eth_in FRO
 fout AS (SELECT t.src AS address, MIN(t.ts) AS first_out_ts, SUM(t.eth_eq) AS eth_out
          FROM t JOIN fin ON t.src = fin.address AND t.ts >= fin.first_in_ts GROUP BY t.src)
 SELECT f.address, f.first_in_ts, o.first_out_ts, f.eth_in, COALESCE(o.eth_out, 0) AS eth_out,
-       (unix_timestamp(o.first_out_ts) - unix_timestamp(f.first_in_ts)) / 60.0 AS dwell_min,
+       CAST(unix_timestamp(o.first_out_ts) - unix_timestamp(f.first_in_ts) AS DOUBLE) / 60.0 AS dwell_min,
        COALESCE(o.eth_out, 0) / f.eth_in AS out_in,
        COALESCE((unix_timestamp(o.first_out_ts) - unix_timestamp(f.first_in_ts)) / 60.0 <= 30
                 AND COALESCE(o.eth_out, 0) / f.eth_in BETWEEN 0.95 AND 1.05, FALSE) AS pass_through

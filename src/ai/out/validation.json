@@ -1,0 +1,62 @@
+{
+  "mode": "facts",
+  "model": "qwen2.5:3b",
+  "n_explanations": 100,
+  "zero_error": 99,
+  "zero_error_share": 0.99,
+  "zero_fact_error": 99,
+  "errors_by_field": {
+    "hops": 0,
+    "path_edges_parquet": 0,
+    "path_edges_neo4j": 0,
+    "path_shape": 0,
+    "amount_eth_eq": 0,
+    "seed_in_labels": 0,
+    "first_tainted_ts": 0,
+    "incident_id": 0,
+    "parse": 1,
+    "narrative_numbers": 0,
+    "narrative_hop": 0
+  },
+  "checked_by_field": {
+    "hops": 100,
+    "path_edges_parquet": 100,
+    "path_edges_neo4j": 100,
+    "path_shape": 100,
+    "amount_eth_eq": 100,
+    "seed_in_labels": 100,
+    "first_tainted_ts": 100,
+    "incident_id": 100,
+    "parse": 100,
+    "narrative_numbers": 100,
+    "narrative_hop": 100
+  },
+  "neo4j": "reachable at bolt://localhost:7687",
+  "narrative_numbers_cited": 441,
+  "narrative_numbers_hallucinated": 0,
+  "hallucinated_number_rate": 0.0,
+  "narratives_with_hallucinated_number": 0,
+  "seconds": {
+    "median": 18.35,
+    "mean": 19.1,
+    "p90": 22.03,
+    "max": 51.0,
+    "total": 1914.6
+  },
+  "median_tool_calls": 3.0,
+  "behaviour": {
+    "n": 100,
+    "agreement": 1.0,
+    "kappa": 1.0,
+    "rule_counts": {
+      "pass_through_conduit": 50,
+      "unclear": 41,
+      "exit_service": 9
+    },
+    "model_counts": {
+      "pass_through_conduit": 50,
+      "unclear": 41,
+      "exit_service": 9
+    }
+  }
+}

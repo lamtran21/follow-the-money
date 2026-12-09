@@ -9,7 +9,8 @@ import json
 import sys
 
 from src.ai.agent import ask
-from src.ai.mcp_bridge import get_bridge, ollama_model
+from src.ai.agent import default_model
+from src.ai.mcp_bridge import get_bridge
 
 
 def _print(kind: str, p: dict) -> None:
@@ -26,7 +27,7 @@ def one(q: str) -> None:
 
 
 def main() -> None:
-    print(f"model {ollama_model()}; starting MongoDB MCP server (read-only)...", flush=True)
+    print(f"model {default_model()}; starting MongoDB MCP server (read-only)...", flush=True)
     b = get_bridge()
     print(f"MCP tools on server: {len(b.server_tools)}; exposed: find, aggregate, count, collection-schema, "
           f"list-collections\n", flush=True)

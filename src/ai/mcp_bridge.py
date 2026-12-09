@@ -228,6 +228,11 @@ def shorten(text: str, n: int = MAX_RESULT_CHARS) -> str:
 
 
 # ---------------------------------------------------------------- tool loop
+def _think(model: str) -> dict:
+    """Turn off qwen3 thinking output (slow on CPU); other models get no think argument."""
+    return {"think": False} if str(model).startswith("qwen3") else {}
+
+
 def run_tool_loop(messages: list[dict], bridge: MCPBridge | None = None, model: str | None = None,
                   max_steps: int = 8, on_event: Callable[[str, dict], None] | None = None,
                   options: dict | None = None) -> dict:
@@ -245,7 +250,7 @@ def run_tool_loop(messages: list[dict], bridge: MCPBridge | None = None, model: 
     t0 = time.time()
     answer = ""
     for step in range(max_steps):
-        resp = client.chat(model=model, messages=messages, tools=OLLAMA_TOOLS, options=opts)
+        resp = client.chat(model=model, messages=messages, tools=OLLAMA_TOOLS, options=opts, **_think(model))
         msg = resp.message
         tcs = msg.tool_calls or []
         messages.append({"role": "assistant", "content": msg.content or "",
@@ -268,7 +273,7 @@ def run_tool_loop(messages: list[dict], bridge: MCPBridge | None = None, model: 
             messages.append({"role": "tool", "content": shorten(out), "tool_name": name})
     else:  # step limit: ask for an answer from the tool results gathered so far
         messages.append({"role": "user", "content": "Answer now from the tool results above."})
-        resp = client.chat(model=model, messages=messages, options=opts)
+        resp = client.chat(model=model, messages=messages, options=opts, **_think(model))
         answer = resp.message.content or "(step limit reached)"
         messages.append({"role": "assistant", "content": answer})
     res = {"answer": answer, "tool_calls": calls, "model": model, "messages": messages,

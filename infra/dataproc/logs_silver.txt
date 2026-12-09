@@ -1,0 +1,17 @@
+[metrics] silver_labels input_rows = {'labels_all': 2950, 'incidents_verified': 7, 'seeds_csv': 2705}
+[metrics] silver_labels rows = 2950
+[metrics] silver_labels distinct_addresses = 2855
+[metrics] silver_labels nov_seed_addresses = 2705
+[metrics] silver_labels by_incident_role = {'infini_2025_02_24/laundering': 1, 'bybit_2025_02_21/laundering': 51, 'bybit_2025_02_21/exploiter': 1, 'tornado_cash/list': 90, 'phemex_2025_01_23/exploiter': 1, 'phemex_2025_01_23/laundering': 4, 'infini_2025_02_24/exploiter': 1}
+[metrics] FINAL {"job": "silver_labels", "tag": "", "input_rows": {"labels_all": 2950, "incidents_verified": 7, "seeds_csv": 2705}, "rows": 2950, "distinct_addresses": 2855, "nov_seed_addresses": 2705, "by_incident_role": {"infini_2025_02_24/laundering": 1, "bybit_2025_02_21/laundering": 51, "bybit_2025_02_21/exploiter": 1, "tornado_cash/list": 90, "phemex_2025_01_23/exploiter": 1, "phemex_2025_01_23/laundering": 4, "infini_2025_02_24/exploiter": 1}, "wall_s": 34.5, "stages": 25, "tasks": 30, "input_bytes": 1943947, "shuffle_read_bytes": 1099192, "shuffle_write_bytes": 1099192, "executor_run_ms": 15416, "executors": 2, "default_parallelism": 4}
+Job [b03cc126e69c44e081681023bc9b32ab] finished successfully.
+  state: DONE
+- state: PENDING
+- state: SETUP_DONE
+  state: RUNNING
+  state: FINISHED
+submit wall silver_labels.py : 75 s
+[metrics] silver_transfers bronze_rows = 154377978
+ERROR: (gcloud.dataproc.jobs.submit.pyspark) There was a problem refreshing your current auth tokens: HTTPSConnectionPool(host='oauth2.googleapis.com', port=443): Max retries exceeded with url: /token (Caused by NameResolutionError("HTTPSConnection(host='oauth2.googleapis.com', port=443): Failed to resolve 'oauth2.googleapis.com' ([Errno 11001] getaddrinfo failed)"))
+submit wall silver_transfers.py : 9817 s
+submit wall silver_addresses.py : 12 s

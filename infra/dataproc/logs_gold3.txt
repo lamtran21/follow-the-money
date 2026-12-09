@@ -1,0 +1,137 @@
+[metrics] gold_hops/prod window = ['2025-01-23 00:00:00', '2025-04-01 00:00:00']
+[metrics] gold_hops/prod input_rows = 114194719
+[metrics] gold_hops/prod seeds = {'phemex_2025_01_23': 5, 'infini_2025_02_24': 2, 'bybit_2025_02_21': 52}
+[hop] prod {'hop': 1, 'frontier_in': 59, 'edge_keys_kept': 4602, 'new_wallets': 2420, 'next_frontier': 2420, 'seconds': 122.3}
+[hop] prod {'hop': 2, 'frontier_in': 2420, 'edge_keys_kept': 8064, 'new_wallets': 4895, 'next_frontier': 4998, 'seconds': 247.1, 'pruned_hubs': 12, 'pruned_contracts': 16, 'pruned_labelled': 1, 'expanded': 2403}
+[hop] prod {'hop': 3, 'frontier_in': 4998, 'edge_keys_kept': 30569, 'new_wallets': 2886, 'next_frontier': 3106, 'seconds': 246.4, 'pruned_hubs': 32, 'pruned_contracts': 55, 'pruned_labelled': 6, 'expanded': 4943}
+[metrics] gold_hops/prod hops = [{'hop': 1, 'frontier_in': 59, 'edge_keys_kept': 4602, 'new_wallets': 2420, 'next_frontier': 2420, 'seconds': 122.3}, {'hop': 2, 'frontier_in': 2420, 'edge_keys_kept': 8064, 'new_wallets': 4895, 'next_frontier': 4998, 'seconds': 247.1, 'pruned_hubs': 12, 'pruned_contracts': 16, 'pruned_labelled': 1, 'expanded': 2403}, {'hop': 3, 'frontier_in': 4998, 'edge_keys_kept': 30569, 'new_wallets': 2886, 'next_frontier': 3106, 'seconds': 246.4, 'pruned_hubs': 32, 'pruned_contracts': 55, 'pruned_labelled': 6, 'expanded': 4943}]
+[metrics] gold_hops/prod wallets_by_hop = {'phemex_2025_01_23/hop2': 101, 'infini_2025_02_24/hop1': 9, 'infini_2025_02_24/hop3': 15, 'infini_2025_02_24/hop2': 2, 'bybit_2025_02_21/hop2': 4792, 'bybit_2025_02_21/hop1': 2372, 'phemex_2025_01_23/hop1': 39, 'phemex_2025_01_23/hop3': 126, 'bybit_2025_02_21/hop3': 2745}
+[metrics] gold_hops/prod wallets_total_nonseed = 10201
+[metrics] gold_hops/prod hop_edges_rows = 44036
+[metrics] FINAL {"job": "gold_hops", "tag": "prod", "window": ["2025-01-23 00:00:00", "2025-04-01 00:00:00"], "input_rows": 114194719, "seeds": {"phemex_2025_01_23": 5, "infini_2025_02_24": 2, "bybit_2025_02_21": 52}, "hops": [{"hop": 1, "frontier_in": 59, "edge_keys_kept": 4602, "new_wallets": 2420, "next_frontier": 2420, "seconds": 122.3}, {"hop": 2, "frontier_in": 2420, "edge_keys_kept": 8064, "new_wallets": 4895, "next_frontier": 4998, "seconds": 247.1, "pruned_hubs": 12, "pruned_contracts": 16, "pruned_labelled": 1, "expanded": 2403}, {"hop": 3, "frontier_in": 4998, "edge_keys_kept": 30569, "new_wallets": 2886, "next_frontier": 3106, "seconds": 246.4, "pruned_hubs": 32, "pruned_contracts": 55, "pruned_labelled": 6, "expanded": 4943}], "wallets_by_hop": {"phemex_2025_01_23/hop2": 101, "infini_2025_02_24/hop1": 9, "infini_2025_02_24/hop3": 15, "infini_2025_02_24/hop2": 2, "bybit_2025_02_21/hop2": 4792, "bybit_2025_02_21/hop1": 2372, "phemex_2025_01_23/hop1": 39, "phemex_2025_01_23/hop3": 126, "bybit_2025_02_21/hop3": 2745}, "wallets_total_nonseed": 10201, "hop_edges_rows": 44036, "wall_s": 938.4, "stages": 143, "tasks": 3449, "input_bytes": 66036000767, "shuffle_read_bytes": 137872975, "shuffle_write_bytes": 137872975, "executor_run_ms": 6777251, "executors": 4, "default_parallelism": 8}
+Job [1420cfbbd9c2449a92e05188b2651e92] finished successfully.
+  state: DONE
+- state: PENDING
+- state: SETUP_DONE
+  state: RUNNING
+  state: FINISHED
+submit wall gold_hops.py --run prod: 979 s
+[metrics] gold_hops/backtest_a window = ['2025-02-21 00:00:00', '2025-04-01 00:00:00']
+[metrics] gold_hops/backtest_a input_rows = 64537760
+[metrics] gold_hops/backtest_a seeds = {'bybit_2025_02_21': 1}
+[hop] backtest_a {'hop': 1, 'frontier_in': 1, 'edge_keys_kept': 62, 'new_wallets': 57, 'next_frontier': 57, 'seconds': 81.9}
+[hop] backtest_a {'hop': 2, 'frontier_in': 57, 'edge_keys_kept': 3853, 'new_wallets': 2061, 'next_frontier': 2067, 'seconds': 155.9, 'pruned_hubs': 0, 'pruned_contracts': 0, 'pruned_labelled': 0, 'expanded': 57}
+[hop] backtest_a {'hop': 3, 'frontier_in': 2067, 'edge_keys_kept': 7696, 'new_wallets': 4582, 'next_frontier': 4688, 'seconds': 151.0, 'pruned_hubs': 2, 'pruned_contracts': 6, 'pruned_labelled': 0, 'expanded': 2061}
+[metrics] gold_hops/backtest_a hops = [{'hop': 1, 'frontier_in': 1, 'edge_keys_kept': 62, 'new_wallets': 57, 'next_frontier': 57, 'seconds': 81.9}, {'hop': 2, 'frontier_in': 57, 'edge_keys_kept': 3853, 'new_wallets': 2061, 'next_frontier': 2067, 'seconds': 155.9, 'pruned_hubs': 0, 'pruned_contracts': 0, 'pruned_labelled': 0, 'expanded': 57}, {'hop': 3, 'frontier_in': 2067, 'edge_keys_kept': 7696, 'new_wallets': 4582, 'next_frontier': 4688, 'seconds': 151.0, 'pruned_hubs': 2, 'pruned_contracts': 6, 'pruned_labelled': 0, 'expanded': 2061}]
+[metrics] gold_hops/backtest_a wallets_by_hop = {'bybit_2025_02_21/hop2': 2061, 'bybit_2025_02_21/hop1': 57, 'bybit_2025_02_21/hop3': 4582}
+[metrics] gold_hops/backtest_a wallets_total_nonseed = 6700
+[metrics] gold_hops/backtest_a hop_edges_rows = 11577
+[metrics] FINAL {"job": "gold_hops", "tag": "backtest_a", "window": ["2025-02-21 00:00:00", "2025-04-01 00:00:00"], "input_rows": 64537760, "seeds": {"bybit_2025_02_21": 1}, "hops": [{"hop": 1, "frontier_in": 1, "edge_keys_kept": 62, "new_wallets": 57, "next_frontier": 57, "seconds": 81.9}, {"hop": 2, "frontier_in": 57, "edge_keys_kept": 3853, "new_wallets": 2061, "next_frontier": 2067, "seconds": 155.9, "pruned_hubs": 0, "pruned_contracts": 0, "pruned_labelled": 0, "expanded": 57}, {"hop": 3, "frontier_in": 2067, "edge_keys_kept": 7696, "new_wallets": 4582, "next_frontier": 4688, "seconds": 151.0, "pruned_hubs": 2, "pruned_contracts": 6, "pruned_labelled": 0, "expanded": 2061}], "wallets_by_hop": {"bybit_2025_02_21/hop2": 2061, "bybit_2025_02_21/hop1": 57, "bybit_2025_02_21/hop3": 4582}, "wallets_total_nonseed": 6700, "hop_edges_rows": 11577, "wall_s": 599.3, "stages": 143, "tasks": 2499, "input_bytes": 43350085195, "shuffle_read_bytes": 9742235, "shuffle_write_bytes": 9742235, "executor_run_ms": 4058633, "executors": 4, "default_parallelism": 8}
+Job [9dd5d8750f6e4fe1b665443fd43d4bd2] finished successfully.
+  state: DONE
+- state: PENDING
+- state: SETUP_DONE
+  state: RUNNING
+  state: FINISHED
+submit wall gold_hops.py --run backtest_a: 632 s
+[metrics] gold_hops/backtest_b window = ['2025-01-23 00:00:00', '2025-04-01 00:00:00']
+[metrics] gold_hops/backtest_b input_rows = 114194719
+[metrics] gold_hops/backtest_b seeds = {'phemex_2025_01_23': 1}
+[hop] backtest_b {'hop': 1, 'frontier_in': 1, 'edge_keys_kept': 15, 'new_wallets': 10, 'next_frontier': 10, 'seconds': 117.9}
+[hop] backtest_b {'hop': 2, 'frontier_in': 10, 'edge_keys_kept': 70, 'new_wallets': 36, 'next_frontier': 37, 'seconds': 227.1, 'pruned_hubs': 0, 'pruned_contracts': 0, 'pruned_labelled': 0, 'expanded': 10}
+[hop] backtest_b {'hop': 3, 'frontier_in': 37, 'edge_keys_kept': 188, 'new_wallets': 98, 'next_frontier': 98, 'seconds': 225.1, 'pruned_hubs': 7, 'pruned_contracts': 7, 'pruned_labelled': 0, 'expanded': 30}
+[metrics] gold_hops/backtest_b hops = [{'hop': 1, 'frontier_in': 1, 'edge_keys_kept': 15, 'new_wallets': 10, 'next_frontier': 10, 'seconds': 117.9}, {'hop': 2, 'frontier_in': 10, 'edge_keys_kept': 70, 'new_wallets': 36, 'next_frontier': 37, 'seconds': 227.1, 'pruned_hubs': 0, 'pruned_contracts': 0, 'pruned_labelled': 0, 'expanded': 10}, {'hop': 3, 'frontier_in': 37, 'edge_keys_kept': 188, 'new_wallets': 98, 'next_frontier': 98, 'seconds': 225.1, 'pruned_hubs': 7, 'pruned_contracts': 7, 'pruned_labelled': 0, 'expanded': 30}]
+[metrics] gold_hops/backtest_b wallets_by_hop = {'phemex_2025_01_23/hop2': 36, 'phemex_2025_01_23/hop1': 10, 'phemex_2025_01_23/hop3': 98}
+[metrics] gold_hops/backtest_b wallets_total_nonseed = 144
+[metrics] gold_hops/backtest_b hop_edges_rows = 240
+[metrics] FINAL {"job": "gold_hops", "tag": "backtest_b", "window": ["2025-01-23 00:00:00", "2025-04-01 00:00:00"], "input_rows": 114194719, "seeds": {"phemex_2025_01_23": 1}, "hops": [{"hop": 1, "frontier_in": 1, "edge_keys_kept": 15, "new_wallets": 10, "next_frontier": 10, "seconds": 117.9}, {"hop": 2, "frontier_in": 10, "edge_keys_kept": 70, "new_wallets": 36, "next_frontier": 37, "seconds": 227.1, "pruned_hubs": 0, "pruned_contracts": 0, "pruned_labelled": 0, "expanded": 10}, {"hop": 3, "frontier_in": 37, "edge_keys_kept": 188, "new_wallets": 98, "next_frontier": 98, "seconds": 225.1, "pruned_hubs": 7, "pruned_contracts": 7, "pruned_labelled": 0, "expanded": 30}], "wallets_by_hop": {"phemex_2025_01_23/hop2": 36, "phemex_2025_01_23/hop1": 10, "phemex_2025_01_23/hop3": 98}, "wallets_total_nonseed": 144, "hop_edges_rows": 240, "wall_s": 861.3, "stages": 143, "tasks": 3429, "input_bytes": 66026135914, "shuffle_read_bytes": 26009861, "shuffle_write_bytes": 26009861, "executor_run_ms": 6184731, "executors": 4, "default_parallelism": 8}
+Job [a8395d144ba84c95a1f060dc66c0d4d7] finished successfully.
+  state: DONE
+- state: PENDING
+- state: SETUP_DONE
+  state: RUNNING
+  state: FINISHED
+submit wall gold_hops.py --run backtest_b: 903 s
+[metrics] gold_features/prod input_rows = {'nodes': 10260, 'hop_edges': 44036}
+[metrics] gold_features/prod rows = 10260
+[metrics] gold_features/prod eoa_summary = [{'incident_id': 'phemex_2025_01_23', 'hop_min': 2, 'n': 91, 'med_dwell_min': 21.2, 'share_outin_95_105': 0.9560439560439561, 'share_pass_through': 0.5714285714285714, 'risk_ge_0_9': 0}, {'incident_id': 'infini_2025_02_24', 'hop_min': 3, 'n': 14, 'med_dwell_min': 1.6, 'share_outin_95_105': 0.5714285714285714, 'share_pass_through': 0.2857142857142857, 'risk_ge_0_9': 0}, {'incident_id': 'bybit_2025_02_21', 'hop_min': 2, 'n': 4747, 'med_dwell_min': 2.4, 'share_outin_95_105': 0.9882030756267116, 'share_pass_through': 0.8982515272803876, 'risk_ge_0_9': 0}, {'incident_id': 'bybit_2025_02_21', 'hop_min': 1, 'n': 2368, 'med_dwell_min': 4.8, 'share_outin_95_105': 0.9961993243243243, 'share_pass_through': 0.8897804054054054, 'risk_ge_0_9': 1980}, {'incident_id': 'phemex_2025_01_23', 'hop_min': 1, 'n': 34, 'med_dwell_min': 5.4, 'share_outin_95_105': 0.9705882352941176, 'share_pass_through': 0.7647058823529411, 'risk_ge_0_9': 23}, {'incident_id': 'phemex_2025_01_23', 'hop_min': 3, 'n': 110, 'med_dwell_min': 28.8, 'share_outin_95_105': 0.8545454545454545, 'share_pass_through': 0.4090909090909091, 'risk_ge_0_9': 0}, {'incident_id': 'bybit_2025_02_21', 'hop_min': 3, 'n': 2703, 'med_dwell_min': 2.6, 'share_outin_95_105': 0.9356270810210877, 'share_pass_through': 0.7743248242693304, 'risk_ge_0_9': 0}, {'incident_id': 'infini_2025_02_24', 'hop_min': 2, 'n': 2, 'med_dwell_min': 66.2, 'share_outin_95_105': 0.5, 'share_pass_through': 0.0, 'risk_ge_0_9': 0}, {'incident_id': 'infini_2025_02_24', 'hop_min': 1, 'n': 2, 'med_dwell_min': 0.2, 'share_outin_95_105': 0.0, 'share_pass_through': 0.0, 'risk_ge_0_9': 0}]
+[metrics] gold_features/prod population = [{'cohort': 'population_q1_eoa_ge1eth', 'n_wallets': 2318552, 'n_pass_through': 1090368, 'share_pass_through': 0.47027972631193954, 'median_dwell_min': 17.6, 'share_outin_95_105': 0.7663701310128045}, {'cohort': 'bybit_hop1_eoa_ge1eth', 'n_wallets': 2368, 'n_pass_through': 2105, 'share_pass_through': 0.8889358108108109, 'median_dwell_min': 5.0, 'share_outin_95_105': 0.9991554054054054}]
+[metrics] gold_features/prod q4_spotcheck_agree = 10/10
+[metrics] FINAL {"job": "gold_features", "tag": "prod", "input_rows": {"nodes": 10260, "hop_edges": 44036}, "rows": 10260, "eoa_summary": [{"incident_id": "phemex_2025_01_23", "hop_min": 2, "n": 91, "med_dwell_min": 21.2, "share_outin_95_105": 0.9560439560439561, "share_pass_through": 0.5714285714285714, "risk_ge_0_9": 0}, {"incident_id": "infini_2025_02_24", "hop_min": 3, "n": 14, "med_dwell_min": 1.6, "share_outin_95_105": 0.5714285714285714, "share_pass_through": 0.2857142857142857, "risk_ge_0_9": 0}, {"incident_id": "bybit_2025_02_21", "hop_min": 2, "n": 4747, "med_dwell_min": 2.4, "share_outin_95_105": 0.9882030756267116, "share_pass_through": 0.8982515272803876, "risk_ge_0_9": 0}, {"incident_id": "bybit_2025_02_21", "hop_min": 1, "n": 2368, "med_dwell_min": 4.8, "share_outin_95_105": 0.9961993243243243, "share_pass_through": 0.8897804054054054, "risk_ge_0_9": 1980}, {"incident_id": "phemex_2025_01_23", "hop_min": 1, "n": 34, "med_dwell_min": 5.4, "share_outin_95_105": 0.9705882352941176, "share_pass_through": 0.7647058823529411, "risk_ge_0_9": 23}, {"incident_id": "phemex_2025_01_23", "hop_min": 3, "n": 110, "med_dwell_min": 28.8, "share_outin_95_105": 0.8545454545454545, "share_pass_through": 0.4090909090909091, "risk_ge_0_9": 0}, {"incident_id": "bybit_2025_02_21", "hop_min": 3, "n": 2703, "med_dwell_min": 2.6, "share_outin_95_105": 0.9356270810210877, "share_pass_through": 0.7743248242693304, "risk_ge_0_9": 0}, {"incident_id": "infini_2025_02_24", "hop_min": 2, "n": 2, "med_dwell_min": 66.2, "share_outin_95_105": 0.5, "share_pass_through": 0.0, "risk_ge_0_9": 0}, {"incident_id": "infini_2025_02_24", "hop_min": 1, "n": 2, "med_dwell_min": 0.2, "share_outin_95_105": 0.0, "share_pass_through": 0.0, "risk_ge_0_9": 0}], "population": [{"cohort": "population_q1_eoa_ge1eth", "n_wallets": 2318552, "n_pass_through": 1090368, "share_pass_through": 0.47027972631193954, "median_dwell_min": 17.6, "share_outin_95_105": 0.7663701310128045}, {"cohort": "bybit_hop1_eoa_ge1eth", "n_wallets": 2368, "n_pass_through": 2105, "share_pass_through": 0.8889358108108109, "median_dwell_min": 5.0, "share_outin_95_105": 0.9991554054054054}], "q4_spotcheck_agree": "10/10", "wall_s": 992.6, "stages": 41, "tasks": 2754, "input_bytes": 32090879562, "shuffle_read_bytes": 11638964229, "shuffle_write_bytes": 11638964229, "executor_run_ms": 7515693, "executors": 4, "default_parallelism": 8}
+Job [03f32b537906452eb30a88e9a6e9de10] finished successfully.
+  state: DONE
+- state: PENDING
+- state: SETUP_DONE
+  state: RUNNING
+  state: FINISHED
+submit wall gold_features.py --run prod --population q4_passthrough_base_rate.sql: 1026 s
+[metrics] gold_features/backtest_a input_rows = {'nodes': 6701, 'hop_edges': 11577}
+[metrics] gold_features/backtest_a rows = 6701
+[metrics] gold_features/backtest_a eoa_summary = [{'incident_id': 'bybit_2025_02_21', 'hop_min': 2, 'n': 2055, 'med_dwell_min': 5.0, 'share_outin_95_105': 0.9922141119221412, 'share_pass_through': 0.8846715328467153, 'risk_ge_0_9': 0}, {'incident_id': 'bybit_2025_02_21', 'hop_min': 1, 'n': 57, 'med_dwell_min': 5538.2, 'share_outin_95_105': 1.0, 'share_pass_through': 0.2807017543859649, 'risk_ge_0_9': 9}, {'incident_id': 'bybit_2025_02_21', 'hop_min': 3, 'n': 4539, 'med_dwell_min': 2.4, 'share_outin_95_105': 0.9803921568627451, 'share_pass_through': 0.8962326503635162, 'risk_ge_0_9': 0}]
+[metrics] FINAL {"job": "gold_features", "tag": "backtest_a", "input_rows": {"nodes": 6701, "hop_edges": 11577}, "rows": 6701, "eoa_summary": [{"incident_id": "bybit_2025_02_21", "hop_min": 2, "n": 2055, "med_dwell_min": 5.0, "share_outin_95_105": 0.9922141119221412, "share_pass_through": 0.8846715328467153, "risk_ge_0_9": 0}, {"incident_id": "bybit_2025_02_21", "hop_min": 1, "n": 57, "med_dwell_min": 5538.2, "share_outin_95_105": 1.0, "share_pass_through": 0.2807017543859649, "risk_ge_0_9": 9}, {"incident_id": "bybit_2025_02_21", "hop_min": 3, "n": 4539, "med_dwell_min": 2.4, "share_outin_95_105": 0.9803921568627451, "share_pass_through": 0.8962326503635162, "risk_ge_0_9": 0}], "wall_s": 306.9, "stages": 24, "tasks": 961, "input_bytes": 12080747135, "shuffle_read_bytes": 94236844, "shuffle_write_bytes": 94236844, "executor_run_ms": 2169708, "executors": 4, "default_parallelism": 8}
+Job [48197b89d02040a1aa689dc0f7ae7710] finished successfully.
+  state: DONE
+- state: PENDING
+- state: SETUP_DONE
+  state: RUNNING
+  state: FINISHED
+submit wall gold_features.py --run backtest_a: 337 s
+[metrics] gold_features/backtest_b input_rows = {'nodes': 145, 'hop_edges': 240}
+[metrics] gold_features/backtest_b rows = 145
+[metrics] gold_features/backtest_b eoa_summary = [{'incident_id': 'phemex_2025_01_23', 'hop_min': 2, 'n': 29, 'med_dwell_min': 4.0, 'share_outin_95_105': 0.9655172413793104, 'share_pass_through': 0.8620689655172413, 'risk_ge_0_9': 0}, {'incident_id': 'phemex_2025_01_23', 'hop_min': 1, 'n': 10, 'med_dwell_min': 32.8, 'share_outin_95_105': 1.0, 'share_pass_through': 0.4, 'risk_ge_0_9': 0}, {'incident_id': 'phemex_2025_01_23', 'hop_min': 3, 'n': 90, 'med_dwell_min': 20.4, 'share_outin_95_105': 0.9555555555555556, 'share_pass_through': 0.5777777777777777, 'risk_ge_0_9': 0}]
+[metrics] FINAL {"job": "gold_features", "tag": "backtest_b", "input_rows": {"nodes": 145, "hop_edges": 240}, "rows": 145, "eoa_summary": [{"incident_id": "phemex_2025_01_23", "hop_min": 2, "n": 29, "med_dwell_min": 4.0, "share_outin_95_105": 0.9655172413793104, "share_pass_through": 0.8620689655172413, "risk_ge_0_9": 0}, {"incident_id": "phemex_2025_01_23", "hop_min": 1, "n": 10, "med_dwell_min": 32.8, "share_outin_95_105": 1.0, "share_pass_through": 0.4, "risk_ge_0_9": 0}, {"incident_id": "phemex_2025_01_23", "hop_min": 3, "n": 90, "med_dwell_min": 20.4, "share_outin_95_105": 0.9555555555555556, "share_pass_through": 0.5777777777777777, "risk_ge_0_9": 0}], "wall_s": 301.1, "stages": 24, "tasks": 949, "input_bytes": 12079334979, "shuffle_read_bytes": 39408343, "shuffle_write_bytes": 39408343, "executor_run_ms": 2130281, "executors": 4, "default_parallelism": 8}
+Job [9839cdc7d9ca465bbd0b23788d5b8d50] finished successfully.
+  state: DONE
+- state: PENDING
+- state: SETUP_DONE
+  state: RUNNING
+  state: FINISHED
+submit wall gold_features.py --run backtest_b: 336 s
+[metrics] watchlist/prod input_rows = {'labels': 2894, 'wallet_features': 10260}
+[metrics] watchlist/prod rows = 12787
+[metrics] watchlist/prod risk_ge_0_9 = 4807
+[metrics] watchlist/prod by_category = {'sanctions': 215, 'scam': 2530, 'hack_proceeds': 59, 'downstream': 9983}
+[metrics] FINAL {"job": "watchlist", "tag": "prod", "input_rows": {"labels": 2894, "wallet_features": 10260}, "rows": 12787, "risk_ge_0_9": 4807, "by_category": {"sanctions": 215, "scam": 2530, "hack_proceeds": 59, "downstream": 9983}, "wall_s": 26.4, "stages": 15, "tasks": 22, "input_bytes": 657140, "shuffle_read_bytes": 746453, "shuffle_write_bytes": 746453, "executor_run_ms": 17172, "executors": 3, "default_parallelism": 6}
+Job [281316a9df9c458a8bbd0a30bc2955eb] finished successfully.
+  state: DONE
+- state: PENDING
+- state: SETUP_DONE
+  state: RUNNING
+  state: FINISHED
+submit wall watchlist.py --run prod: 61 s
+[metrics] gold_hops/prod_jan window = ['2025-01-23 00:00:00', '2025-02-01 00:00:00']
+[metrics] gold_hops/prod_jan input_rows = 14957675
+[metrics] gold_hops/prod_jan seeds = {'phemex_2025_01_23': 5, 'infini_2025_02_24': 2, 'bybit_2025_02_21': 52}
+[hop] prod_jan {'hop': 1, 'frontier_in': 59, 'edge_keys_kept': 36, 'new_wallets': 11, 'next_frontier': 11, 'seconds': 36.5}
+[hop] prod_jan {'hop': 2, 'frontier_in': 11, 'edge_keys_kept': 14, 'new_wallets': 3, 'next_frontier': 3, 'seconds': 67.9, 'pruned_hubs': 1, 'pruned_contracts': 5, 'pruned_labelled': 0, 'expanded': 6}
+[hop] prod_jan {'hop': 3, 'frontier_in': 3, 'edge_keys_kept': 1, 'new_wallets': 0, 'next_frontier': 0, 'seconds': 61.8, 'pruned_hubs': 0, 'pruned_contracts': 2, 'pruned_labelled': 0, 'expanded': 1}
+[metrics] gold_hops/prod_jan hops = [{'hop': 1, 'frontier_in': 59, 'edge_keys_kept': 36, 'new_wallets': 11, 'next_frontier': 11, 'seconds': 36.5}, {'hop': 2, 'frontier_in': 11, 'edge_keys_kept': 14, 'new_wallets': 3, 'next_frontier': 3, 'seconds': 67.9, 'pruned_hubs': 1, 'pruned_contracts': 5, 'pruned_labelled': 0, 'expanded': 6}, {'hop': 3, 'frontier_in': 3, 'edge_keys_kept': 1, 'new_wallets': 0, 'next_frontier': 0, 'seconds': 61.8, 'pruned_hubs': 0, 'pruned_contracts': 2, 'pruned_labelled': 0, 'expanded': 1}]
+[metrics] gold_hops/prod_jan wallets_by_hop = {'phemex_2025_01_23/hop2': 3, 'phemex_2025_01_23/hop1': 11}
+[metrics] gold_hops/prod_jan wallets_total_nonseed = 14
+[metrics] gold_hops/prod_jan hop_edges_rows = 52
+[metrics] FINAL {"job": "gold_hops", "tag": "prod_jan", "window": ["2025-01-23 00:00:00", "2025-02-01 00:00:00"], "input_rows": 14957675, "seeds": {"phemex_2025_01_23": 5, "infini_2025_02_24": 2, "bybit_2025_02_21": 52}, "hops": [{"hop": 1, "frontier_in": 59, "edge_keys_kept": 36, "new_wallets": 11, "next_frontier": 11, "seconds": 36.5}, {"hop": 2, "frontier_in": 11, "edge_keys_kept": 14, "new_wallets": 3, "next_frontier": 3, "seconds": 67.9, "pruned_hubs": 1, "pruned_contracts": 5, "pruned_labelled": 0, "expanded": 6}, {"hop": 3, "frontier_in": 3, "edge_keys_kept": 1, "new_wallets": 0, "next_frontier": 0, "seconds": 61.8, "pruned_hubs": 0, "pruned_contracts": 2, "pruned_labelled": 0, "expanded": 1}], "wallets_by_hop": {"phemex_2025_01_23/hop2": 3, "phemex_2025_01_23/hop1": 11}, "wallets_total_nonseed": 14, "hop_edges_rows": 52, "wall_s": 261.4, "stages": 143, "tasks": 1586, "input_bytes": 20895679561, "shuffle_read_bytes": 4215889, "shuffle_write_bytes": 4215889, "executor_run_ms": 1443093, "executors": 4, "default_parallelism": 8}
+Job [3d1a63375c59470ca9ce2b513f2e3242] finished successfully.
+  state: DONE
+- state: PENDING
+- state: SETUP_DONE
+  state: RUNNING
+  state: FINISHED
+submit wall gold_hops.py --run prod --data-end 2025-02-01 --tag jan: 293 s
+[metrics] gold_hops/naive_a window = ['2025-02-21 00:00:00', '2025-04-01 00:00:00']
+[metrics] gold_hops/naive_a input_rows = 64537760
+[metrics] gold_hops/naive_a seeds = {'bybit_2025_02_21': 1}
+[hop] naive_a {'hop': 1, 'frontier_in': 1, 'edge_keys_kept': 62, 'new_wallets': 57, 'next_frontier': 57, 'seconds': 79.2}
+[hop] naive_a {'hop': 2, 'frontier_in': 57, 'edge_keys_kept': 3853, 'new_wallets': 2061, 'next_frontier': 2067, 'seconds': 73.3}
+[hop] naive_a {'hop': 3, 'frontier_in': 2067, 'edge_keys_kept': 35063, 'new_wallets': 8216, 'next_frontier': 8323, 'seconds': 71.1}
+[metrics] gold_hops/naive_a hops = [{'hop': 1, 'frontier_in': 1, 'edge_keys_kept': 62, 'new_wallets': 57, 'next_frontier': 57, 'seconds': 79.2}, {'hop': 2, 'frontier_in': 57, 'edge_keys_kept': 3853, 'new_wallets': 2061, 'next_frontier': 2067, 'seconds': 73.3}, {'hop': 3, 'frontier_in': 2067, 'edge_keys_kept': 35063, 'new_wallets': 8216, 'next_frontier': 8323, 'seconds': 71.1}]
+[metrics] gold_hops/naive_a wallets_by_hop = {'bybit_2025_02_21/hop2': 2061, 'bybit_2025_02_21/hop1': 57, 'bybit_2025_02_21/hop3': 8216}
+[metrics] gold_hops/naive_a wallets_total_nonseed = 10334
+[metrics] gold_hops/naive_a hop_edges_rows = 39419
+[metrics] FINAL {"job": "gold_hops", "tag": "naive_a", "window": ["2025-02-21 00:00:00", "2025-04-01 00:00:00"], "input_rows": 64537760, "seeds": {"bybit_2025_02_21": 1}, "hops": [{"hop": 1, "frontier_in": 1, "edge_keys_kept": 62, "new_wallets": 57, "next_frontier": 57, "seconds": 79.2}, {"hop": 2, "frontier_in": 57, "edge_keys_kept": 3853, "new_wallets": 2061, "next_frontier": 2067, "seconds": 73.3}, {"hop": 3, "frontier_in": 2067, "edge_keys_kept": 35063, "new_wallets": 8216, "next_frontier": 8323, "seconds": 71.1}], "wallets_by_hop": {"bybit_2025_02_21/hop2": 2061, "bybit_2025_02_21/hop1": 57, "bybit_2025_02_21/hop3": 8216}, "wallets_total_nonseed": 10334, "hop_edges_rows": 39419, "wall_s": 437.2, "stages": 111, "tasks": 1752, "input_bytes": 29113684819, "shuffle_read_bytes": 10674429, "shuffle_write_bytes": 10674429, "executor_run_ms": 2888761, "executors": 4, "default_parallelism": 8}
+Job [ca9e338635f044f3a689d9d7de38993b] finished successfully.
+  state: DONE
+- state: PENDING
+- state: SETUP_DONE
+  state: RUNNING
+  state: FINISHED
+submit wall gold_hops.py --run naive_a: 469 s

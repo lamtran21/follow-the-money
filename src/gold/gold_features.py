@@ -53,7 +53,7 @@ def main():
 
     nodes = sp.table("gold_hop_nodes")
     he = sp.table("gold_hop_edges")
-    t = sp.table("silver_transfers").where(f"not is_dust and ts < timestamp'{end}'")
+    t = sp.table("silver_transfers").where(f"not is_dust and ts < timestamp'{end}' and block_date <= date'{end[:10]}'")
     m["input_rows"] = {"nodes": nodes.count(), "hop_edges": he.count()}
 
     taint = he.groupBy(F.col("to").alias("address"), "incident_id").agg(F.sum("eth_eq").alias("taint_eth_eq"))
@@ -100,8 +100,7 @@ def main():
     if a.population:
         sp.read.parquet(f"{a.base}/gold/hop_nodes/run=prod").createOrReplaceTempView("gold_hop_nodes")
         sql = open(a.population).read()
-        sql = "
-".join(l for l in sql.splitlines() if not l.strip().startswith("--"))
+        sql = "\n".join(l for l in sql.splitlines() if not l.strip().startswith("--"))
         stmts = [x.strip() for x in sql.split(";") if x.strip()]
         for st in stmts[:-1]:
             sp.sql(st)
@@ -111,7 +110,7 @@ def main():
         res.coalesce(1).write.mode("overwrite").parquet(f"{a.base}/gold/population_passthrough")
         m["population"] = [r.asDict() for r in sp.read.parquet(f"{a.base}/gold/population_passthrough").collect()]
         # spot check: 10 random pass-through wallets recomputed from raw silver rows (DataFrame API)
-        smp = [r.asDict() for r in sp.table("q4_wallets").where("pass_through").orderBy(F.rand(42)).limit(10).collect()]
+        smp = [{k: (float(v) if k in ("dwell_min", "out_in", "eth_in", "eth_out") and v is not None else v) for k, v in r.asDict().items()} for r in sp.table("q4_wallets").where("pass_through").orderBy(F.rand(42)).limit(10).collect()]
         addrs = [r["address"] for r in smp]
         raw = sp.table("silver_transfers").where("not is_dust").where(F.col("from").isin(addrs) | F.col("to").isin(addrs)).collect()
         checks = []

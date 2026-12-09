@@ -1,0 +1,20 @@
+{
+  "model": "llama3.2:3b",
+  "gen_tokens_per_s": 11.54,
+  "prompt_tokens_per_s": 81.8,
+  "tool_round_trip_s": 35.5,
+  "tool_calls": [
+    {
+      "name": "count",
+      "arguments": {
+        "collection": "wallet_profiles",
+        "query": {
+          "features.risk_score": {
+            "$gte": "0"
+          }
+        }
+      }
+    }
+  ],
+  "answer": "There are 0 wallets in wallet_profiles with a risk score of 0.9 or higher."
+}

@@ -1,0 +1,52 @@
+[metrics] silver_transfers/2025-02 bronze_rows = 50053957
+[metrics] silver_transfers/2025-02 distinct_edge_id_hashes = 50053957
+[metrics] silver_transfers/2025-02 dedupe = no duplicate edge_id; dropDuplicates skipped
+[metrics] silver_transfers/2025-02 wrapper_mint_rows = 10474
+[metrics] silver_transfers/2025-02 asset_ratios = {'wstETH': {'eth_per_token': 1.19366, 'n_mint_txs': 8603}, 'mETH': {'eth_per_token': 1.05732, 'n_mint_txs': 321}, 'cmETH': {'eth_per_token': 1.05732, 'n_mint_txs': 167}}
+[metrics] silver_transfers/2025-02 missing_eth_eq_rows = 0
+[metrics] silver_transfers/2025-02 silver_rows = 50053957
+[metrics] silver_transfers/2025-02 dust_rows = 1155813
+[metrics] silver_transfers/2025-02 days = 28
+[metrics] silver_transfers/2025-02 by_symbol = {'mETH': 6329, 'cmETH': 1087, 'USDC': 5175199, 'DAI': 326746, 'stETH': 99582, 'WETH': 7641743, 'USDT': 6353932, 'ETH': 30315905, 'wstETH': 133434}
+[metrics] FINAL {"job": "silver_transfers", "tag": "2025-02", "bronze_rows": 50053957, "distinct_edge_id_hashes": 50053957, "dedupe": "no duplicate edge_id; dropDuplicates skipped", "wrapper_mint_rows": 10474, "asset_ratios": {"wstETH": {"eth_per_token": 1.19366, "n_mint_txs": 8603}, "mETH": {"eth_per_token": 1.05732, "n_mint_txs": 321}, "cmETH": {"eth_per_token": 1.05732, "n_mint_txs": 167}}, "missing_eth_eq_rows": 0, "silver_rows": 50053957, "dust_rows": 1155813, "days": 28, "by_symbol": {"mETH": 6329, "cmETH": 1087, "USDC": 5175199, "DAI": 326746, "stETH": 99582, "WETH": 7641743, "USDT": 6353932, "ETH": 30315905, "wstETH": 133434}, "wall_s": 482.1, "stages": 33, "tasks": 4703, "input_bytes": 18768973870, "shuffle_read_bytes": 537699873, "shuffle_write_bytes": 537699873, "executor_run_ms": 3244562, "executors": 4, "default_parallelism": 8}
+Job [f9e65eb7000c4fa1a5f8b2291057dca1] finished successfully.
+  state: DONE
+- state: PENDING
+- state: SETUP_DONE
+  state: RUNNING
+  state: FINISHED
+submit wall silver_transfers.py --months 2025-02: 517 s
+[metrics] silver_transfers/2025-03 bronze_rows = 51779544
+[metrics] silver_transfers/2025-03 distinct_edge_id_hashes = 51779544
+[metrics] silver_transfers/2025-03 dedupe = no duplicate edge_id; dropDuplicates skipped
+[metrics] silver_transfers/2025-03 wrapper_mint_rows = 9109
+[metrics] silver_transfers/2025-03 asset_ratios = {'wstETH': {'eth_per_token': 1.19696, 'n_mint_txs': 6921}, 'mETH': {'eth_per_token': 1.06067, 'n_mint_txs': 361}, 'cmETH': {'eth_per_token': 1.06067, 'n_mint_txs': 178}}
+[metrics] silver_transfers/2025-03 missing_eth_eq_rows = 0
+[metrics] silver_transfers/2025-03 silver_rows = 51779544
+[metrics] silver_transfers/2025-03 dust_rows = 1440644
+[metrics] silver_transfers/2025-03 days = 31
+[metrics] silver_transfers/2025-03 by_symbol = {'mETH': 3992, 'cmETH': 1306, 'USDC': 5873143, 'DAI': 386808, 'stETH': 112216, 'WETH': 7434736, 'USDT': 7328473, 'ETH': 30508355, 'wstETH': 130515}
+[metrics] FINAL {"job": "silver_transfers", "tag": "2025-03", "bronze_rows": 51779544, "distinct_edge_id_hashes": 51779544, "dedupe": "no duplicate edge_id; dropDuplicates skipped", "wrapper_mint_rows": 9109, "asset_ratios": {"wstETH": {"eth_per_token": 1.19696, "n_mint_txs": 6921}, "mETH": {"eth_per_token": 1.06067, "n_mint_txs": 361}, "cmETH": {"eth_per_token": 1.06067, "n_mint_txs": 178}}, "missing_eth_eq_rows": 0, "silver_rows": 51779544, "dust_rows": 1440644, "days": 31, "by_symbol": {"mETH": 3992, "cmETH": 1306, "USDC": 5873143, "DAI": 386808, "stETH": 112216, "WETH": 7434736, "USDT": 7328473, "ETH": 30508355, "wstETH": 130515}, "wall_s": 521.3, "stages": 33, "tasks": 4762, "input_bytes": 19617355009, "shuffle_read_bytes": 553337848, "shuffle_write_bytes": 553337848, "executor_run_ms": 3620170, "executors": 4, "default_parallelism": 8}
+Job [7f0ddd35d27e49d8a9374379e1fbcce3] finished successfully.
+  state: DONE
+- state: PENDING
+- state: SETUP_DONE
+  state: RUNNING
+  state: FINISHED
+submit wall silver_transfers.py --months 2025-03: 557 s
+[metrics] silver_transfers/2025-01 bronze_rows = 52544477
+submit wall silver_transfers.py --months 2025-01: 62 s
+[metrics] silver_addresses input_rows = 150928208
+[metrics] silver_addresses addresses = 19542368
+[metrics] silver_addresses contracts = 550443
+[metrics] silver_addresses hubs_gt500_receivers = 1934
+[metrics] silver_addresses senders = 15334476
+[metrics] silver_addresses senders_outdeg1 = 9632012
+[metrics] FINAL {"job": "silver_addresses", "tag": "", "input_rows": 150928208, "addresses": 19542368, "contracts": 550443, "hubs_gt500_receivers": 1934, "senders": 15334476, "senders_outdeg1": 9632012, "wall_s": 669.4, "stages": 15, "tasks": 1870, "input_bytes": 19852261654, "shuffle_read_bytes": 29196106884, "shuffle_write_bytes": 29196106884, "executor_run_ms": 5139810, "executors": 4, "default_parallelism": 8}
+Job [ccdbbb47b9a54dfcb97084524c55839b] finished successfully.
+  state: DONE
+- state: PENDING
+- state: SETUP_DONE
+  state: RUNNING
+  state: FINISHED
+submit wall silver_addresses.py : 706 s

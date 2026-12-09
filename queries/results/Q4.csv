@@ -1,0 +1,4 @@
+cohort,n_wallets,n_pass_through,share_pass_through,median_dwell_min,share_outin_95_105
+population_q1_eoa_ge1eth,2318552,1090368,0.4703,17.6,0.7664
+bybit_hop1_eoa_ge1eth,2368,2105,0.8889,5.0,0.9992
+lift_bybit_over_population,,,1.89,,

@@ -1,0 +1,43 @@
+[metrics] gold_hops/ask_twice window = ['2025-02-21 00:00:00', '2025-03-11 00:00:00']
+[metrics] gold_hops/ask_twice input_rows = 32241668
+[metrics] gold_hops/ask_twice seeds = {'bybit_2025_02_21': 52}
+[hop] ask_twice {'hop': 1, 'frontier_in': 52, 'edges_kept': 4475, 'new_wallets': 2372, 'next_frontier': 2372, 'seconds': 246.7}
+[hop] ask_twice {'hop': 2, 'frontier_in': 2372, 'edges_kept': 7919, 'new_wallets': 4789, 'next_frontier': 4892, 'seconds': 554.7, 'pruned_hubs': 0, 'pruned_contracts': 4, 'pruned_labelled': 0, 'expanded': 2368}
+[metrics] gold_hops/ask_twice hops = [{'hop': 1, 'frontier_in': 52, 'edges_kept': 4475, 'new_wallets': 2372, 'next_frontier': 2372, 'seconds': 246.7}, {'hop': 2, 'frontier_in': 2372, 'edges_kept': 7919, 'new_wallets': 4789, 'next_frontier': 4892, 'seconds': 554.7, 'pruned_hubs': 0, 'pruned_contracts': 4, 'pruned_labelled': 0, 'expanded': 2368}]
+[metrics] gold_hops/ask_twice wallets_by_hop = {'bybit_2025_02_21/hop1': 2372, 'bybit_2025_02_21/hop2': 4789}
+[metrics] gold_hops/ask_twice wallets_total_nonseed = 7161
+[metrics] gold_hops/ask_twice hop_edges_rows = 12394
+[metrics] FINAL {"job": "gold_hops", "tag": "ask_twice", "window": ["2025-02-21 00:00:00", "2025-03-11 00:00:00"], "input_rows": 32241668, "seeds": {"bybit_2025_02_21": 52}, "hops": [{"hop": 1, "frontier_in": 52, "edges_kept": 4475, "new_wallets": 2372, "next_frontier": 2372, "seconds": 246.7}, {"hop": 2, "frontier_in": 2372, "edges_kept": 7919, "new_wallets": 4789, "next_frontier": 4892, "seconds": 554.7, "pruned_hubs": 0, "pruned_contracts": 4, "pruned_labelled": 0, "expanded": 2368}], "wallets_by_hop": {"bybit_2025_02_21/hop1": 2372, "bybit_2025_02_21/hop2": 4789}, "wallets_total_nonseed": 7161, "hop_edges_rows": 12394, "wall_s": 1243.7, "stages": 90, "tasks": 36477, "input_bytes": 80126473611, "shuffle_read_bytes": 11333539, "shuffle_write_bytes": 11333539, "executor_run_ms": 6502341, "executors": 4, "default_parallelism": 8}
+Job [d59e003633c54759a2d78c75c91d65c9] finished successfully.
+  state: DONE
+- state: PENDING
+- state: SETUP_DONE
+  state: RUNNING
+  state: FINISHED
+submit wall gold_hops.py --run ask_twice: 1278 s
+[metrics] q3_hop_expansion/h2 input_rows = 32241668
+[metrics] q3_hop_expansion/h2 result = {'wallets': 7161, 'at_hop1': 2372, 'at_hop2': 4789, 'at_hop3': 0}
+[metrics] q3_hop_expansion/h2 query_s = 174.6
+[metrics] FINAL {"job": "q3_hop_expansion", "tag": "h2", "input_rows": 32241668, "result": {"wallets": 7161, "at_hop1": 2372, "at_hop2": 4789, "at_hop3": 0}, "query_s": 174.6, "wall_s": 307.9, "stages": 39, "tasks": 1390, "input_bytes": 28740527628, "shuffle_read_bytes": 15740444615, "shuffle_write_bytes": 15740444615, "executor_run_ms": 2147399, "executors": 4, "default_parallelism": 8}
+Job [02659ac9c061400e928328258ba835d3] finished successfully.
+  state: DONE
+- state: PENDING
+- state: SETUP_DONE
+  state: RUNNING
+  state: FINISHED
+submit wall q3_hop_expansion.py --hops 2: 349 s
+[metrics] gold_hops/prod window = ['2025-01-23 00:00:00', '2025-04-01 00:00:00']
+[metrics] gold_hops/prod input_rows = 114194719
+[metrics] gold_hops/prod seeds = {'phemex_2025_01_23': 5, 'bybit_2025_02_21': 52, 'infini_2025_02_24': 2}
+[hop] prod {'hop': 1, 'frontier_in': 59, 'edge_keys_kept': 4602, 'new_wallets': 2420, 'next_frontier': 2420, 'seconds': 111.1}
+[hop] prod {'hop': 2, 'frontier_in': 2420, 'edge_keys_kept': 8064, 'new_wallets': 4895, 'next_frontier': 4998, 'seconds': 361.0, 'pruned_hubs': 12, 'pruned_contracts': 16, 'pruned_labelled': 1, 'expanded': 2403}
+Traceback (most recent call last):
+py4j.protocol.Py4JJavaError: An error occurred while calling o749.count.
+: java.lang.OutOfMemoryError: Java heap space
+submit wall gold_hops.py --run prod: 769 s
+[metrics] gold_hops/backtest_a window = ['2025-02-21 00:00:00', '2025-04-01 00:00:00']
+submit wall gold_hops.py --run backtest_a: 74 s
+[metrics] gold_hops/backtest_b window = ['2025-01-23 00:00:00', '2025-04-01 00:00:00']
+[metrics] gold_hops/backtest_b input_rows = 114194719
+[metrics] gold_hops/backtest_b seeds = {'phemex_2025_01_23': 1}
+[hop] backtest_b {'hop': 1, 'frontier_in': 1, 'edge_keys_kept': 15, 'new_wallets': 10, 'next_frontier': 10, 'seconds': 111.3}

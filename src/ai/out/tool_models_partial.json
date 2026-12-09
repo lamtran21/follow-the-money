@@ -1,0 +1,16 @@
+{
+  "run_at": "2026-12-09 02:30-03:00 UTC",
+  "note": "eval_tool_models run stopped after the first answer (time box); numbers below are measured",
+  "qwen3:4b": {
+    "ask_it_twice_try1": {"passed": false, "seconds": 1403.8, "tool_calls": 1},
+    "single_step_risk_question": [
+      {"think": false, "seconds": 69.1, "eval_tokens": 353, "gen_tok_per_s": 6.9, "prompt_tokens": 997, "prompt_tok_per_s": 55.3,
+       "tool_call": {"name": "count", "arguments": {"collection": "wallet_profiles", "query": {"features.risk_score": {"$gte": 0.9}}}},
+       "observation": "think=false ignored by Ollama 0.40.21: the reasoning text appears in content"},
+      {"no_think_tag": true, "seconds": 66.8, "eval_tokens": 356,
+       "tool_call": {"name": "count", "arguments": {"collection": "wallet_profiles", "query": {"features.risk_score": {"$gte": 0.9}}}},
+       "observation": "content empty, 356 tokens still generated"}
+    ]
+  },
+  "qwen3:8b": {"run": false, "reason": "qwen3:4b already exceeds 90 s per answer; 8b is about 2x slower per token"}
+}

@@ -68,7 +68,7 @@ Each file has a header with the question, the store, how the result is checked, 
 | C3 | The analyst queue stays small | `[[queue_day]]` wallets a day at risk >= 0.9, `[[queue_cut_x]]`x smaller than flag-all-downstream |
 | C4 | The pass-through signature is rare in normal traffic | 91.7% of Bybit hop-1 wallets; `[[pop_sig_pct]]`% of all wallets |
 | C5 | Live scoring runs in seconds in the cloud | p50 `[[p50_s]]` s, p95 `[[p95_s]]` s, `[[uptime_h]]` h uptime |
-| AI | Local model explanations are checked fact by fact | `[[ai_clean_pct]]`% of `[[ai_n]]` with zero errors; kappa `[[ai_kappa]]` |
+| AI | Local model explanations are checked fact by fact | `[[ai_clean_pct]]`% of `[[ai_n]]` with zero errors; `[[ai_wrong]]` of `[[ai_cited]]` cited numbers outside the facts |
 | Check | Five methods agree on the 2-hop count | BigQuery 7,161; DuckDB 7,161; Spark `[[q3_count]]`; Cypher 7,161; MQL 7,161 |
 | Base | List-only screening | 0 of 7,161 downstream wallets |
 

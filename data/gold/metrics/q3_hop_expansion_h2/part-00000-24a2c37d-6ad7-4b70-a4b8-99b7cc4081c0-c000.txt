@@ -1,0 +1,1 @@
+{"job": "q3_hop_expansion", "tag": "h2", "input_rows": 32241668, "result": {"wallets": 7161, "at_hop1": 2372, "at_hop2": 4789, "at_hop3": 0}, "query_s": 174.6, "wall_s": 307.9, "stages": 39, "tasks": 1390, "input_bytes": 28740527628, "shuffle_read_bytes": 15740444615, "shuffle_write_bytes": 15740444615, "executor_run_ms": 2147399, "executors": 4, "default_parallelism": 8}

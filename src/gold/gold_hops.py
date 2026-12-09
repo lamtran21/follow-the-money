@@ -68,10 +68,14 @@ def main():
 
     t = sp.read.parquet(f"{a.base}/silver/transfers")
     t = t.where((F.col("ts") >= F.lit(start).cast("timestamp")) & (F.col("ts") < F.lit(end).cast("timestamp")))
+    # partition pruning on block_date (ts alone forces a scan of every partition)
+    t = t.where((F.col("block_date") >= F.lit(start[:10]).cast("date")) & (F.col("block_date") <= F.lit(end[:10]).cast("date")))
     if not cfg["keep_dust"]:
         t = t.where("not is_dust")
-    edges = t.select("edge_id", "tx_hash", "ts", F.col("from").alias("src"), F.col("to").alias("dst"),
-                     "asset", "symbol", "amount", "eth_eq", "usd")
+    # hop passes read 3 narrow columns (about a third of the bytes of a full row); the kept
+    # (from, to, ts) keys are joined back to the full silver rows once at the end
+    full = t.select("edge_id", "tx_hash", "ts", "from", "to", "asset", "symbol", "amount", "eth_eq", "usd")
+    edges = t.select("ts", F.col("from").alias("src"), F.col("to").alias("dst"))
     m["window"] = [start, end]
     m["input_rows"] = edges.count()
 
@@ -107,6 +111,14 @@ def main():
     blocked = F.broadcast(blocked.withColumn("label_blocked", F.lit(True)).persist())
     contracts = sp.read.parquet(f"{a.base}/bronze/contracts/").select("address").withColumn("is_contract", F.lit(True))
 
+    tmp = f"{a.base}/gold/_tmp/{run_id}"
+
+    def cut(df, name):
+        """Write and re-read: cuts the query plan. Iterative self-joins otherwise grow the plan each hop;
+        prod died in hop 3 twice (driver heap)."""
+        df.write.mode("overwrite").parquet(f"{tmp}/{name}")
+        return sp.read.parquet(f"{tmp}/{name}")
+
     best = seeds.select("address", "incident_id", F.col("arrive_ts").alias("best_ts"), F.lit(0).alias("hop_min"))
     frontier = seeds.select("address", "incident_id", "inc_start", "arrive_ts")
     node_flags = []
@@ -114,7 +126,7 @@ def main():
     hop_stats = []
     for k in range(1, cfg["hops"] + 1):
         th = time.time()
-        fr = frontier.persist()
+        fr = cut(frontier, f"frontier_{k}")
         n_fr = fr.count()
         if k > 1 and cfg["prune"]:
             # contract and label flags for frontier wallets
@@ -122,8 +134,9 @@ def main():
                   .join(blocked, ["address", "incident_id"], "left"))
         else:
             fr = fr.withColumn("is_contract", F.lit(None).cast("boolean")).withColumn("label_blocked", F.lit(None).cast("boolean"))
-        fr = fr.persist()
-        cand = edges.join(F.broadcast(fr.select("address", "incident_id", "inc_start", "arrive_ts",
+        fr = cut(fr, f"frontier_flags_{k}")
+        bc = F.broadcast if n_fr < 2_000_000 else (lambda d: d)   # naive runs can outgrow a broadcast
+        cand = edges.join(bc(fr.select("address", "incident_id", "inc_start", "arrive_ts",
                                                 "is_contract", "label_blocked")),
                           edges.src == F.col("address"))
         if k > 1 and cfg["prune"]:
@@ -135,21 +148,22 @@ def main():
                      .withColumn("expanded", ~(F.coalesce("is_contract", F.lit(False))
                                                | F.coalesce("label_blocked", F.lit(False)) | F.col("is_hub")))
                      .select("address", "incident_id", F.lit(k - 1).alias("at_hop"), "is_contract", "label_blocked",
-                             "is_hub", "n_receivers_window", "expanded")).persist()
+                             "is_hub", "n_receivers_window", "expanded"))
+            flags = cut(flags, f"flags_{k}")
             node_flags.append(flags)
             ok = flags.where("expanded").select("address", "incident_id")
             cand = cand.join(F.broadcast(ok), ["address", "incident_id"])
         kept = (cand.where((F.col("ts") >= F.col("arrive_ts")) & (F.col("dst") != ZERO))
-                .select("edge_id", "incident_id", F.lit(k).alias("hop"),
+                .select("incident_id", F.lit(k).alias("hop"),
                         F.col("arrive_ts").alias("sender_first_tainted_ts"),
-                        F.col("src").alias("from"), F.col("dst").alias("to"),
-                        "ts", "tx_hash", "asset", "symbol", "amount", "eth_eq", "usd")).persist()
+                        F.col("src").alias("from"), F.col("dst").alias("to"), "ts").distinct())
+        kept = cut(kept, f"kept_{k}")
         n_kept = kept.count()
         arr = kept.groupBy(F.col("to").alias("address"), "incident_id").agg(F.min("ts").alias("ts_k"))
         nxt = (arr.join(best, ["address", "incident_id"], "left")
                .where(F.col("best_ts").isNull() | (F.col("ts_k") < F.col("best_ts")))
                .select("address", "incident_id", "ts_k", "best_ts", "hop_min"))
-        nxt = nxt.persist()
+        nxt = cut(nxt, f"nxt_{k}")
         n_new = nxt.where("best_ts is null").count()
         best = (best.join(nxt.select("address", "incident_id", "ts_k"), ["address", "incident_id"], "left")
                 .select("address", "incident_id", F.coalesce(F.least("best_ts", "ts_k"), "best_ts").alias("best_ts"),
@@ -157,12 +171,11 @@ def main():
                 .unionByName(nxt.where("best_ts is null")
                              .select("address", "incident_id", F.col("ts_k").alias("best_ts"),
                                      F.lit(k).alias("hop_min"))))
-        best = best.persist()
-        best.count()
+        best = cut(best, f"best_{k}")
         frontier = nxt.join(inc_df, "incident_id").select("address", "incident_id", "inc_start",
                                                            F.col("ts_k").alias("arrive_ts"))
         kept_all = kept if kept_all is None else kept_all.unionByName(kept)
-        hs = {"hop": k, "frontier_in": n_fr, "edges_kept": n_kept, "new_wallets": n_new,
+        hs = {"hop": k, "frontier_in": n_fr, "edge_keys_kept": n_kept, "new_wallets": n_new,
               "next_frontier": nxt.count(), "seconds": round(time.time() - th, 1)}
         if node_flags and k > 1:
             fl = node_flags[-1].agg(F.sum(F.col("is_hub").cast("int")).alias("hubs"),
@@ -178,8 +191,13 @@ def main():
     out = f"{a.base}/gold"
     # an edge can be kept twice when a wallet is re-reached earlier at a deeper hop; keep its lowest hop
     from pyspark.sql import Window
-    w = Window.partitionBy("edge_id", "incident_id").orderBy("hop")
-    kept_all = kept_all.withColumn("_r", F.row_number().over(w)).where("_r = 1").drop("_r")
+    w = Window.partitionBy("incident_id", "from", "to", "ts").orderBy("hop")
+    kept_all = cut(kept_all.withColumn("_r", F.row_number().over(w)).where("_r = 1").drop("_r"), "kept_all")
+    nk = kept_all.count()
+    kb = F.broadcast if nk < 3_000_000 else (lambda d: d)
+    kept_all = (full.join(kb(kept_all), ["from", "to", "ts"])
+                .select("edge_id", "incident_id", "hop", "sender_first_tainted_ts", "from", "to", "ts", "tx_hash",
+                        "asset", "symbol", "amount", "eth_eq", "usd"))
     kept_all.write.mode("overwrite").parquet(f"{out}/hop_edges/run={run_id}")
     nodes = best
     if node_flags:
@@ -191,7 +209,9 @@ def main():
             F.max(F.col("expanded").cast("int")).cast("boolean").alias("expanded"),
             F.max("n_receivers_window").alias("n_receivers_window"))
         nodes = nodes.join(fl, ["address", "incident_id"], "left")
-    nodes = (nodes.join(contracts.join(F.broadcast(best.select("address").distinct()), "address"), "address", "left")
+    n_best = best.count()
+    bc = F.broadcast if n_best < 2_000_000 else (lambda d: d)
+    nodes = (nodes.join(contracts.join(bc(best.select("address").distinct()), "address"), "address", "left")
              .withColumn("is_contract", F.coalesce("is_contract", F.lit(False)))
              .join(seeds.select("address", "incident_id", F.lit(True).alias("is_seed")), ["address", "incident_id"], "left")
              .withColumn("is_seed", F.coalesce("is_seed", F.lit(False)))

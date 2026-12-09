@@ -344,7 +344,7 @@ notes(s, "3:30-3:50 | 20 s", "Timing shapes the design. Bybit funds reached {rea
 // =====================================================================================
 // 10. EDA: signature
 s = pres.addSlide({ masterName: "CONTENT", sectionTitle: "Analysis" });
-title(s, "92% of laundering wallets forward their full amount within minutes, a pattern {pop_sig_pct}% of all wallets show");
+title(s, "{q4_hop1_pct}% of Bybit hop-1 wallets pass funds on within 30 minutes, {sig_lift}x the rate of all wallets, so the signal works with the graph");
 {
   // Dwell bins: chart_data.json holds them at full time precision (findings F16). The CSV fallback
   // rounds dwell to 0.01 h, which shifts the first two bins.
@@ -366,8 +366,8 @@ title(s, "92% of laundering wallets forward their full amount within minutes, a 
     }));
   } else pending(s, 0.4, 1.15, 5.0, 3.8, "dwell data missing: slides/build/chart_data.json or data/eda/dwell_hop1_eoa.csv");
   if (has("pop_sig_pct")) {
-    s.addChart(pres.charts.BAR, [{ name: "Share with the signature (%)", labels: ["Bybit hop-1 wallets", "All wallets, Q1 2025"],
-      values: [N.hop1_sig_pct, N.pop_sig_pct] }], Object.assign(chartBase(), {
+    s.addChart(pres.charts.BAR, [{ name: "Share with the signature (%)", labels: ["Bybit hop-1 wallets", "All wallets >= 1 ETH, Q1 2025"],
+      values: [N.q4_hop1_pct, N.pop_sig_pct] }], Object.assign(chartBase(), {
       x: 5.6, y: 1.15, w: 3.9, h: 2.6, barDir: "col", title: "Dwell <= 30 min and out/in 0.95-1.05 (%)",
       chartColors: [HEX.tealData], showLegend: false, barGapWidthPct: 60, showValue: true, dataLabelPosition: "outEnd",
       dataLabelFormatCode: "0.0", valAxisHidden: true, valGridLine: { style: "none" },
@@ -376,11 +376,11 @@ title(s, "92% of laundering wallets forward their full amount within minutes, a 
   T(s, paras([
     { t: "Median hold: {dwell_median_min} min; 90th percentile: {dwell_p90_min} min.", bullet: true },
     { t: "{hop1_sig_pct}% forward 95-105% of what they received.", bullet: true },
-    { t: "Lift over the population: {sig_lift}x. The rule runs in the stream for unlisted wallets.", bullet: true },
+    { t: "Lift over all wallets: {sig_lift}x. The stream fires PASS_THROUGH only on wallets paid by a watchlist wallet.", bullet: true },
   ]), { x: 5.6, y: 3.85, w: 3.9, h: 1.15, fontSize: 12, valign: "top", paraSpaceAfter: 3 });
 }
 source(s, "{hop1_eoas} hop-1 user wallets (EOAs) that received Bybit funds from a seed (findings F16); population from query Q4.");
-notes(s, "3:50-4:15 | 25 s", "This is the behavioural signal. Of {hop1_eoas} hop-1 wallets, the median holds funds for {dwell_median_min} minutes. {hop1_sig_pct}% forward between 95 and 105% of what they received. Across all wallets in the first quarter of 2025, {pop_sig_pct}% show the same pattern, a lift of {sig_lift} times. That makes it a cheap streaming rule for wallets that no list names.");
+notes(s, "3:50-4:15 | 25 s", "This is the behavioural signal. Of {hop1_eoas} hop-1 wallets, the median holds funds for {dwell_median_min} minutes. {hop1_sig_pct}% forward between 95 and 105% of what they received. Across {pop_wallets} wallets holding at least 1 ETH in the first quarter of 2025, {pop_sig_pct}% show the same pattern, so the lift is {sig_lift} times. The pattern is common in normal traffic. The stream uses it together with the graph: it fires only when an unlisted wallet received from a watchlist wallet.");
 
 // =====================================================================================
 // 11. Queries and checks
@@ -420,7 +420,7 @@ if (has("fbi_hop1") && has("fbi_hop2") && has("fbi_hop3")) {
     values: [N.fbi_hop1, N.fbi_hop2, N.fbi_hop3, 0] }], Object.assign(chartBase(), {
     x: 0.4, y: 1.15, w: 5.4, h: 3.8, barDir: "col", title: "FBI wallets flagged before the PSA (of 51)",
     chartColors: [HEX.tealData], showLegend: false, barGapWidthPct: 50, showValue: true, dataLabelPosition: "outEnd",
-    valAxisHidden: true, valGridLine: { style: "none" }, valAxisMaxVal: 51, valAxisMinVal: 0,
+    valAxisHidden: true, valGridLine: { style: "none" }, valAxisMaxVal: 58, valAxisMinVal: 0,
   }));
 } else pending(s, 0.4, 1.15, 5.4, 3.8, "Backtest A pending (Q9): FBI wallets flagged before Feb 26 at hop 1 / 2 / 3 = {fbi_hop1} / {fbi_hop2} / {fbi_hop3}; list-only = 0");
 stat(s, 6.1, 1.15, "{exploiter_to_fbi_wallets} of 51", "FBI wallets received funds straight from the exploiter on Feb 21", { w: 3.4 });
@@ -432,23 +432,23 @@ notes(s, "4:50-5:25 | 35 s", "Backtest A. I seeded the graph with the exploiter 
 // =====================================================================================
 // 13. Result: held-out B and queue
 s = pres.addSlide({ masterName: "CONTENT", sectionTitle: "Results" });
-title(s, "Frozen settings recover {phemex_recall}% of Phemex wallets with a queue of {queue_day} wallets a day");
+title(s, "Frozen settings found all {phemex_n} Phemex laundering wallets in {phemex_lead_h} hours, and the top {queue_day} by taint hold all 51 FBI wallets");
 stat(s, 0.5, 1.15, "{phemex_recall}%", "of {phemex_n} labelled Phemex wallets recovered (hack Jan 23, 2025)", { w: 2.9 });
-stat(s, 0.5, 2.35, "{phemex_p_at_k}", "precision@k on Phemex, settings frozen from Bybit", { w: 2.9 });
-stat(s, 0.5, 3.55, "{queue_cut_x}x", "smaller queue than flagging everyone downstream", { w: 2.9 });
+stat(s, 0.5, 2.35, "{phemex_lead_h} h", "median lead over the published Phemex addresses", { w: 2.9 });
+stat(s, 0.5, 3.55, "{queue_cut_x}x", "fewer wallets to review than flagging everyone downstream", { w: 2.9 });
 if (has("queue_day") && has("naive_day")) {
-  s.addChart(pres.charts.BAR, [{ name: "Wallets flagged per day", labels: ["Graph, risk >= 0.9", "Flag all downstream"],
+  s.addChart(pres.charts.BAR, [{ name: "Wallets flagged per day", labels: ["Graph, top by taint", "Flag all downstream"],
     values: [N.queue_day, N.naive_day] }], Object.assign(chartBase(), {
-    x: 3.6, y: 1.15, w: 3.2, h: 3.8, barDir: "col", title: "Analyst queue, wallets per day",
+    x: 3.6, y: 1.15, w: 3.2, h: 3.8, barDir: "col", title: "Wallets to review before Feb 26",
     chartColors: [HEX.tealData], showLegend: false, barGapWidthPct: 60, showValue: true, dataLabelPosition: "outEnd",
     dataLabelFormatCode: "#,##0", valAxisHidden: true, valGridLine: { style: "none" },
   }));
-} else pending(s, 3.6, 1.15, 3.2, 3.8, "Queue pending: {queue_day} wallets a day at risk >= 0.9 against {naive_day} for flag-all-downstream");
-table(s, [["Precision, FBI list", "Value"], ["@51", "{p_at_51}"], ["@100", "{p_at_100}"], ["@500", "{p_at_500}"]],
+} else pending(s, 3.6, 1.15, 3.2, 3.8, "Queue pending: top {queue_day} by taint against {naive_day} for flag-all-downstream");
+table(s, [["FBI wallets in top k by taint", "Of 51"], ["Top 51", "{fbi_top51}"], ["Top 100", "{fbi_top100}"], ["Top 500", "{fbi_top500}"]],
   { x: 7.05, y: 1.25, w: 2.45, colW: [1.35, 1.1], fontSize: 11, rowH: 0.34 });
-T(s, "Frozen: hub = 500 receivers, contracts terminal, risk threshold tuned on Bybit.", { x: 7.05, y: 3.0, w: 2.45, h: 1.2, fontSize: 12, color: C.text2, valign: "top" });
+T(s, "Frozen from Bybit: hub = 500 receivers, contracts terminal, 3 hops, taint ranking.", { x: 7.05, y: 3.0, w: 2.45, h: 1.2, fontSize: 12, color: C.text2, valign: "top" });
 source(s, "Backtest B and queue: query Q9 over gold/watchlist and gold/backtest.");
-notes(s, "5:25-5:45 | 20 s", "Backtest B checks that the settings transfer. With the hub threshold, the contract rule and the risk cutoff frozen from Bybit, the graph recovers {phemex_recall}% of the Phemex wallets. The queue stays small: {queue_day} wallets a day at risk 0.9 or more, against {naive_day} for a flag-everything-downstream rule. That is a {queue_cut_x}-fold cut.");
+notes(s, "5:25-5:45 | 20 s", "Backtest B checks that the settings transfer. With the hub threshold and the contract rule frozen from Bybit, the graph found all {phemex_n} published Phemex laundering wallets at hop 1, a median {phemex_lead_h} hours ahead. Back on Bybit, ranking reached wallets by taint keeps the review list short: the top {fbi_top51_k} hold {fbi_top51} of the 51 FBI wallets, and the top {queue_day} hold all 51. Flagging everyone downstream would put {naive_day} wallets in front of an analyst before February 26. That is {queue_cut_x} times more work.");
 
 // =====================================================================================
 // 14. Result: live and AI
@@ -467,12 +467,12 @@ T(s, paras([
 ]), { x: 0.7, y: 2.85, w: 4.0, h: 1.95, fontSize: 11.5, valign: "top", paraSpaceAfter: 3 });
 T(s, "Explanations: {ai_model} in Ollama", { x: 5.35, y: 1.27, w: 4.0, h: 0.3, fontSize: 14, bold: true, color: C.accent2 });
 stat(s, 5.35, 1.6, "{ai_clean_pct}%", "of {ai_n} explanations have zero factual errors", { w: 1.95, size: 24, bh: 0.5 });
-stat(s, 7.4, 1.6, "{ai_kappa}", "Cohen's kappa against 30 hand labels", { w: 1.95, size: 24, bh: 0.5 });
+stat(s, 7.4, 1.6, "{ai_cited}", "numbers cited, {ai_wrong} not in the facts", { w: 1.95, size: 24, bh: 0.5 });
 T(s, paras([
   { t: "Reads Atlas through the MongoDB MCP server, read-only user.", bullet: true },
   { t: "Every path edge, hop count and amount is checked against Neo4j and gold.", bullet: true },
-  { t: "Behaviour label agreement: {ai_agree_pct}%.", bullet: true },
-  { t: "Ask it twice through MCP: the model's MQL returns {ai_mql}.", bullet: true },
+  { t: "Code reads the facts in 3 MCP calls; the model writes the narrative in {ai_sec} s.", bullet: true },
+  { t: "Live Q&A through MCP: the model writes a count query that returns {ai_mql} wallets at risk >= 0.9, the same number as gold.", bullet: true },
 ]), { x: 5.35, y: 2.85, w: 4.0, h: 1.95, fontSize: 11.5, valign: "top", paraSpaceAfter: 3 });
 source(s, "Stream: src/streaming/, query Q8. AI: src/ai/, skills/aml-alert-triage, docs/ai_validation.md.");
 notes(s, "5:45-6:10 | 25 s", "The live path runs in the cloud. Latency from Kafka to Atlas is {p50_s} seconds at the median and {p95_s} at p95, over {uptime_h} hours and {live_blocks} blocks. Alert counts in Atlas and in the GCS archive match: {alerts_atlas} and {alerts_gcs}. For explanations, {ai_model} runs locally in Ollama and reads Atlas through the read-only MongoDB MCP server. Of {ai_n} explanations, {ai_clean_pct}% have zero factual errors.");
@@ -480,20 +480,20 @@ notes(s, "5:45-6:10 | 25 s", "The live path runs in the cloud. Latency from Kafk
 // =====================================================================================
 // 15. Conclusions
 s = pres.addSlide({ masterName: "CONTENT", sectionTitle: "Results" });
-title(s, "Recommendation: refresh a graph watchlist every hour during an incident and route risk >= 0.9 to analysts");
+title(s, "Recommendation: refresh the graph watchlist every hour during an incident and send the top {queue_day} wallets by taint to analysts");
 table(s, [
   ["#", "Conclusion", "Measured"],
   ["C1", "Graph scoring finds laundering wallets before the list", "{fbi_hop1} of 51 FBI wallets, {lead_days} days early"],
-  ["C2", "Frozen settings work on a second incident", "Phemex recall {phemex_recall}%"],
-  ["C3", "The analyst queue stays small", "{queue_day} a day, {queue_cut_x}x smaller"],
-  ["C4", "The pass-through signature is rare in normal traffic", "{hop1_sig_pct}% against {pop_sig_pct}%, lift {sig_lift}x"],
+  ["C2", "Frozen settings work on a second incident", "{phemex_n} of {phemex_n} Phemex wallets, {phemex_lead_h} h early"],
+  ["C3", "The analyst queue stays small", "Top {queue_day} hold all 51; {queue_cut_x}x fewer to review"],
+  ["C4", "The pass-through signature adds signal on top of the graph", "{q4_hop1_pct}% against {pop_sig_pct}%, lift {sig_lift}x"],
   ["C5", "Live scoring runs in seconds in the cloud", "p50 {p50_s} s, {uptime_h} h uptime"],
   ["Base", "List-only screening", "0 of {wallets_2hop} downstream wallets"],
 ], { x: 0.5, y: 1.15, w: 9.0, colW: [0.6, 4.6, 3.8], fontSize: 12, rowH: 0.42 });
 card(s, 0.5, 4.2, 9.0, 0.7, "recommendation", HEX.tint);
 T(s, "Next: add exchange and bridge exit labels, follow swaps through DEX contracts, and test on more incidents.",
   { x: 0.7, y: 4.25, w: 8.6, h: 0.6, fontSize: 13, valign: "middle" });
-notes(s, "6:10-6:30 | 20 s", "My recommendation: during an incident, refresh the graph watchlist every hour and send wallets at risk 0.9 or above to analysts, with the model's explanation attached. That flags laundering wallets days before the list, keeps the queue small, and scores deposits in seconds. Next steps are exit labels, swap tracing and more incidents. Now the demo.");
+notes(s, "6:10-6:30 | 20 s", "My recommendation: during an incident, refresh the graph watchlist every hour and send the top {queue_day} wallets by taint to analysts, with the model's explanation attached. That flags laundering wallets days before the list, keeps the queue small, and scores deposits in seconds. Next steps are exit labels, swap tracing and more incidents. Now the demo.");
 
 // =====================================================================================
 // 16. Demo and repo
