@@ -8,55 +8,55 @@
   "queries": {
     "top20_conduits": {
       "rows": 20,
-      "runtime_s": 1.185
+      "runtime_s": 1.169
     },
     "shortest_path_thorchain": {
       "rows": 1,
-      "runtime_s": 0.264
+      "runtime_s": 0.172
     },
     "all_shortest_paths_thorchain_count": {
       "rows": 1,
-      "runtime_s": 0.157
+      "runtime_s": 0.174
     },
     "path_exploiter_fbi_hop2_exit": {
       "rows": 10,
-      "runtime_s": 0.322
+      "runtime_s": 0.312
     },
     "path_exploiter_fbi_hop2_exit_count": {
       "rows": 1,
-      "runtime_s": 0.254
+      "runtime_s": 0.303
     },
     "exit_inflows": {
       "rows": 5,
-      "runtime_s": 0.271
+      "runtime_s": 0.298
     },
     "hop_distribution": {
-      "rows": 5,
-      "runtime_s": 0.135
+      "rows": 8,
+      "runtime_s": 0.163
     },
     "sent_by_hop_incident": {
-      "rows": 6,
-      "runtime_s": 0.165
+      "rows": 15,
+      "runtime_s": 0.204
     },
     "ask_twice_memo": {
       "rows": 1,
-      "runtime_s": 0.242
+      "runtime_s": 0.264
     },
     "ask_twice_by_hop": {
       "rows": 1,
-      "runtime_s": 0.238
+      "runtime_s": 0.236
     },
     "ask_twice_time_respecting": {
       "rows": 1,
-      "runtime_s": 0.307
+      "runtime_s": 0.261
     },
     "ask_twice_time_violations": {
       "rows": 1,
-      "runtime_s": 0.28
+      "runtime_s": 0.293
     },
     "ask_twice_hop_min": {
       "rows": 1,
-      "runtime_s": 0.166
+      "runtime_s": 0.237
     }
   },
   "checks": {
@@ -110,14 +110,14 @@
         "match": true
       },
       "at_hop1": {
-        "got": 2374,
+        "got": 2372,
         "expected": 2372,
-        "match": false
+        "match": true
       },
       "at_hop2": {
-        "got": 4787,
+        "got": 4789,
         "expected": 4789,
-        "match": false
+        "match": true
       }
     }
   }

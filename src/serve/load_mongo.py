@@ -102,9 +102,15 @@ V_EXPL = {"$jsonSchema": {
     }}}
 
 
+from pymongo.errors import OperationFailure
+
+
 def ensure_collection(db, name: str, validator: dict, action: str = "error") -> None:
     if name in db.list_collection_names():
-        db.command("collMod", name, validator=validator, validationLevel="moderate", validationAction=action)
+        try:
+            db.command("collMod", name, validator=validator, validationLevel="moderate", validationAction=action)
+        except OperationFailure as e:  # Atlas readWrite users cannot run collMod; the validator from creation stays
+            print(f"  {name}: kept existing validator ({e.code})")
     else:
         db.create_collection(name, validator=validator, validationLevel="moderate", validationAction=action)
 
@@ -280,6 +286,8 @@ def _fmt(x):
 
 
 def _clean(v):
+    if v is pd.NaT:
+        return None
     if isinstance(v, (pd.Timestamp,)):
         return v.to_pydatetime()
     if hasattr(v, "item"):

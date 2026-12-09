@@ -152,9 +152,12 @@ RETURN wallets_with_a_violating_path, wallets_only_on_violating_paths,
        size([w IN only_bad WHERE NOT EXISTS { (:Seed)-[:SENT {incident:'bybit'}]->(w) }]) AS lost_if_time_respecting;
 
 // name: ask_twice_hop_min
-// Reconciliation with the stored property: hop_min was set at load from the extraction's hop column.
-MATCH (w:Wallet)
-WHERE NOT w:Seed AND w.hop_min IN [1, 2] AND EXISTS { ()-[:SENT {incident:'bybit'}]->(w) }
+// Reconciliation with the stored hop: each SENT edge keeps the extraction's hop column.
+// w.hop_min is the minimum across every loaded incident, so this check reads the bybit edges only.
+MATCH (w:Wallet)<-[r:SENT {incident:'bybit'}]-()
+WHERE NOT w:Seed
+WITH w, min(r.hop) AS hop
+WHERE hop IN [1, 2]
 RETURN count(w) AS wallets_within_2_hops,
-       count(CASE WHEN w.hop_min = 1 THEN 1 END) AS at_hop1,
-       count(CASE WHEN w.hop_min = 2 THEN 1 END) AS at_hop2;
+       count(CASE WHEN hop = 1 THEN 1 END) AS at_hop1,
+       count(CASE WHEN hop = 2 THEN 1 END) AS at_hop2;

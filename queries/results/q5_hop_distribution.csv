@@ -1,6 +1,9 @@
 hop_min,is_seed,is_contract,wallets
+0,False,False,2
 0,True,False,71
-1,False,False,2386
-1,False,True,8
-2,False,False,5158
-2,False,True,48
+1,False,False,2427
+1,False,True,19
+2,False,False,5235
+2,False,True,40
+3,False,False,2806
+3,False,True,4

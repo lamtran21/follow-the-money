@@ -37,6 +37,7 @@ ETHLIKE = ("ETH", "WETH", "stETH", "wstETH", "mETH", "cmETH")
 AURA_FREE_NODES, AURA_FREE_RELS = 200_000, 400_000
 INCIDENTS = {  # id -> (name, date); dates from docs/advisor_memo.md Section 3 and seeds.parquet
     "bybit": ("Bybit hack (Lazarus / TraderTraitor)", "2025-02-21"),
+    "bybit_q1": ("Bybit hack, gold run to 2025-04-01 (hops 1-3, Dataproc)", "2025-02-21"),
     "phemex": ("Phemex hot-wallet hack", "2025-01-23"),
     "infini": ("Infini stablecoin neobank hack", "2025-02-24"),
     "ofac_sdn": ("OFAC SDN ETH addresses (list, pulled 2026-11-15)", None),
@@ -156,8 +157,9 @@ def write(drv, nodes, rel, seeds, batch: int, wipe: bool) -> None:
               rows=[{"id": i, "name": INCIDENTS.get(i, (i, None))[0], "date": INCIDENTS.get(i, (i, None))[1]}
                     for i in incs]).consume()
         q_nodes = """UNWIND $rows AS r MERGE (w:Wallet {address: r.address})
-          SET w.is_contract = r.is_contract, w.is_hub = r.is_hub, w.hop_min = r.hop_min,
-              w.eth_eq_in = r.eth_eq_in, w.eth_eq_out = r.eth_eq_out
+          SET w.is_contract = r.is_contract, w.is_hub = coalesce(w.is_hub, false) OR r.is_hub,
+              w.hop_min = CASE WHEN w.hop_min IS NULL OR r.hop_min < w.hop_min THEN r.hop_min ELSE w.hop_min END,
+              w.eth_eq_in = coalesce(w.eth_eq_in, r.eth_eq_in), w.eth_eq_out = coalesce(w.eth_eq_out, r.eth_eq_out)
           FOREACH (_ IN CASE WHEN r.is_seed THEN [1] ELSE [] END | SET w:Seed)
           FOREACH (_ IN CASE WHEN r.is_exit THEN [1] ELSE [] END |
                    SET w:Exit, w.exit_name = r.exit_name, w.exit_category = r.exit_category)"""

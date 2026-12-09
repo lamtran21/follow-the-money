@@ -1,11 +1,11 @@
 {
   "query": "Q7 Atlas Search THORChain / bridge",
-  "ran_at": "2026-12-08T21:11:16.478643+00:00",
+  "ran_at": "2026-12-09T03:56:15.369289+00:00",
   "runtime_ms": {
-    "hits": 466.9,
-    "facets": 654.1,
-    "facets_all_hops": 55.2,
-    "profiles": 58.6
+    "hits": 86.4,
+    "facets": 50.4,
+    "facets_all_hops": 34.9,
+    "profiles": 50.9
   },
   "checks": {
     "hits": 6,
@@ -148,8 +148,8 @@
       "behaviour": "pass_through",
       "hop": 1,
       "placeholder": true,
-      "score": 0.5877057909965515,
-      "narrative": "Wallet 0x2c69\u20265fb9 sits at hop 1 of the Bybit lineage with risk score 0.997. It received 2,030.37 ETH-eq from 8 senders and sent 2,030.37 ETH-eq to 2 receivers, first forwarding 12 minutes after its first inflow. Out/in ratio is 1.000. It sent 2,030.30 ETH-eq to 0xd37b\u20267146, labelled THORChain router on public explorers, a cross-chain bridge to Bitcoin."
+      "score": 0.7009015083312988,
+      "narrative": "Wallet 0x2c69\u20265fb9 sits at hop 1 of the Bybit lineage with risk score 1.000. It received 2,030.37 ETH-eq from 8 senders and sent 2,030.37 ETH-eq to 2 receivers, first forwarding 12 minutes after its first inflow. Out/in ratio is 1.000. It sent 2,030.30 ETH-eq to 0xd37b\u20267146, labelled THORChain router on public explorers, a cross-chain bridge to Bitcoin."
     },
     {
       "_id": "placeholder:0x45a3e1bfcdc06a124aa9606bf550e98f388ea434",
@@ -158,8 +158,8 @@
       "behaviour": "other",
       "hop": 1,
       "placeholder": true,
-      "score": 0.5877057909965515,
-      "narrative": "Wallet 0x45a3\u2026a434 sits at hop 1 of the Bybit lineage with risk score 0.987. It received 819.85 ETH-eq from 4 senders and sent 736.10 ETH-eq to 2 receivers, first forwarding 62 minutes after its first inflow. Out/in ratio is 0.898. It sent 631.59 ETH-eq to 0xd37b\u20267146, labelled THORChain router on public explorers, a cross-chain bridge to Bitcoin."
+      "score": 0.7009015083312988,
+      "narrative": "Wallet 0x45a3\u2026a434 sits at hop 1 of the Bybit lineage with risk score 1.000. It received 819.85 ETH-eq from 4 senders and sent 736.10 ETH-eq to 2 receivers, first forwarding 62 minutes after its first inflow. Out/in ratio is 0.898. It sent 631.59 ETH-eq to 0xd37b\u20267146, labelled THORChain router on public explorers, a cross-chain bridge to Bitcoin."
     },
     {
       "_id": "placeholder:0x54acab846901bdbdc553a675d97240511e4bfba2",
@@ -168,8 +168,8 @@
       "behaviour": "pass_through",
       "hop": 1,
       "placeholder": true,
-      "score": 0.5877057909965515,
-      "narrative": "Wallet 0x54ac\u2026fba2 sits at hop 1 of the Bybit lineage with risk score 0.998. It received 4,030.02 ETH-eq from 17 senders and sent 4,038.33 ETH-eq to 3 receivers, first forwarding 14 minutes after its first inflow. Out/in ratio is 1.002. It sent 4,028.30 ETH-eq to 0xd37b\u20267146, labelled THORChain router on public explorers, a cross-chain bridge to Bitcoin."
+      "score": 0.7009015083312988,
+      "narrative": "Wallet 0x54ac\u2026fba2 sits at hop 1 of the Bybit lineage with risk score 1.000. It received 4,030.02 ETH-eq from 17 senders and sent 4,038.33 ETH-eq to 3 receivers, first forwarding 14 minutes after its first inflow. Out/in ratio is 1.002. It sent 4,028.30 ETH-eq to 0xd37b\u20267146, labelled THORChain router on public explorers, a cross-chain bridge to Bitcoin."
     },
     {
       "_id": "placeholder:0x57210832aa7e9382763771321618d05717c3b08e",
@@ -178,8 +178,8 @@
       "behaviour": "fan_out",
       "hop": 1,
       "placeholder": true,
-      "score": 0.5877057909965515,
-      "narrative": "Wallet 0x5721\u2026b08e sits at hop 1 of the Bybit lineage with risk score 0.993. It received 1,818.99 ETH-eq from 8 senders and sent 1,745.99 ETH-eq to 49 receivers, first forwarding 149 minutes after its first inflow. Out/in ratio is 0.960. It sent 57.00 ETH-eq to 0xd37b\u20267146, labelled THORChain router on public explorers, a cross-chain bridge to Bitcoin."
+      "score": 0.7009015083312988,
+      "narrative": "Wallet 0x5721\u2026b08e sits at hop 1 of the Bybit lineage with risk score 1.000. It received 1,818.99 ETH-eq from 8 senders and sent 1,745.99 ETH-eq to 49 receivers, first forwarding 149 minutes after its first inflow. Out/in ratio is 0.960. It sent 57.00 ETH-eq to 0xd37b\u20267146, labelled THORChain router on public explorers, a cross-chain bridge to Bitcoin."
     },
     {
       "_id": "placeholder:0x8b62111bd342c352daf453ccd0676833c0a31ca1",
@@ -188,8 +188,8 @@
       "behaviour": "fan_out",
       "hop": 1,
       "placeholder": true,
-      "score": 0.5877057909965515,
-      "narrative": "Wallet 0x8b62\u20261ca1 sits at hop 1 of the Bybit lineage with risk score 0.999. It received 6,464.07 ETH-eq from 17 senders and sent 6,274.01 ETH-eq to 5 receivers, first forwarding 317 minutes after its first inflow. Out/in ratio is 0.971. It sent 6,094.40 ETH-eq to 0xd37b\u20267146, labelled THORChain router on public explorers, a cross-chain bridge to Bitcoin."
+      "score": 0.7009015083312988,
+      "narrative": "Wallet 0x8b62\u20261ca1 sits at hop 1 of the Bybit lineage with risk score 1.000. It received 6,464.07 ETH-eq from 17 senders and sent 6,274.01 ETH-eq to 5 receivers, first forwarding 317 minutes after its first inflow. Out/in ratio is 0.971. It sent 6,094.40 ETH-eq to 0xd37b\u20267146, labelled THORChain router on public explorers, a cross-chain bridge to Bitcoin."
     },
     {
       "_id": "placeholder:0x905455bef9ca9457e34b173e684b222a914284e5",
@@ -198,170 +198,170 @@
       "behaviour": "pass_through",
       "hop": 1,
       "placeholder": true,
-      "score": 0.5877057909965515,
-      "narrative": "Wallet 0x9054\u202684e5 sits at hop 1 of the Bybit lineage with risk score 0.985. It received 868.72 ETH-eq from 3 senders and sent 868.72 ETH-eq to 2 receivers, first forwarding 10 minutes after its first inflow. Out/in ratio is 1.000. It sent 859.30 ETH-eq to 0xd37b\u20267146, labelled THORChain router on public explorers, a cross-chain bridge to Bitcoin."
+      "score": 0.7009015083312988,
+      "narrative": "Wallet 0x9054\u202684e5 sits at hop 1 of the Bybit lineage with risk score 1.000. It received 868.72 ETH-eq from 3 senders and sent 868.72 ETH-eq to 2 receivers, first forwarding 10 minutes after its first inflow. Out/in ratio is 1.000. It sent 859.30 ETH-eq to 0xd37b\u20267146, labelled THORChain router on public explorers, a cross-chain bridge to Bitcoin."
     }
   ],
   "profile_hits": [
-    {
-      "_id": "0xbef6a39392267a9e642d517c725649b923732bde",
-      "behaviour": "other",
-      "profile_text": "hop 1 other wallet, sanctions lineage. Received 1.00 ETH-eq from 1 senders; sent 1.86 ETH-eq to 2 receivers; first forward after 109 min. Sent funds to THORChain router (public explorer label, F18).",
-      "hop": 1,
-      "risk_score": 0.068421,
-      "score": 1.6959489583969116
-    },
     {
       "_id": "0x2b6d4727930ee824aca4bba543527945a3fd38c4",
       "behaviour": "other",
       "profile_text": "hop 1 other wallet, hack proceeds lineage (Bybit). Received 41.75 ETH-eq from 1 senders; sent 75.91 ETH-eq to 2 receivers; first forward after 21 min. Sent funds to THORChain router (public explorer label, F18).",
       "hop": 1,
-      "risk_score": 0.437237,
-      "score": 1.6454108953475952
+      "risk_score": 0.550011,
+      "score": 1.7955752611160278
     },
     {
       "_id": "0x2b7e6b5e3db37b9b1028307853c49543a5d74164",
       "behaviour": "other",
       "profile_text": "hop 1 other wallet, hack proceeds lineage (Bybit). Received 335.77 ETH-eq from 7 senders; sent 272.27 ETH-eq to 3 receivers; first forward after 609 min. Sent funds to THORChain router (public explorer label, F18).",
       "hop": 1,
-      "risk_score": 0.909079,
-      "score": 1.6454108953475952
+      "risk_score": 0.999999,
+      "score": 1.7955752611160278
     },
     {
       "_id": "0x33ca769c63315099a04d9f2147581b5ffad79f45",
       "behaviour": "other",
       "profile_text": "hop 1 other wallet, hack proceeds lineage (Bybit). Received 324.82 ETH-eq from 5 senders; sent 304.82 ETH-eq to 4 receivers; first forward after 105 min. Sent funds to THORChain router (public explorer label, F18).",
       "hop": 1,
-      "risk_score": 0.929342,
-      "score": 1.6454108953475952
+      "risk_score": 1.0,
+      "score": 1.7955752611160278
     },
     {
       "_id": "0x3a1043f32ecf5f8b56c1b8cd00b74d66423b692e",
       "behaviour": "other",
       "profile_text": "hop 1 other wallet, hack proceeds lineage (Bybit). Received 760.39 ETH-eq from 4 senders; sent 639.61 ETH-eq to 4 receivers; first forward after 100 min. Sent funds to THORChain router (public explorer label, F18).",
       "hop": 1,
-      "risk_score": 0.980263,
-      "score": 1.6454108953475952
+      "risk_score": 1.0,
+      "score": 1.7955752611160278
     },
     {
       "_id": "0x45a3e1bfcdc06a124aa9606bf550e98f388ea434",
       "behaviour": "other",
       "profile_text": "hop 1 other wallet, hack proceeds lineage (Bybit). Received 819.85 ETH-eq from 4 senders; sent 736.10 ETH-eq to 2 receivers; first forward after 62 min. Sent funds to THORChain router (public explorer label, F18).",
       "hop": 1,
-      "risk_score": 0.987105,
-      "score": 1.6454108953475952
+      "risk_score": 1.0,
+      "score": 1.7955752611160278
     },
     {
       "_id": "0x5610921c896af369b854efc32e6b41111f1eb940",
       "behaviour": "other",
       "profile_text": "hop 1 other wallet, hack proceeds lineage (Bybit). Received 308.41 ETH-eq from 3 senders; sent 205.61 ETH-eq to 2 receivers; first forward after 88 min. Sent funds to THORChain router (public explorer label, F18).",
       "hop": 1,
-      "risk_score": 0.920921,
-      "score": 1.6454108953475952
+      "risk_score": 0.999998,
+      "score": 1.7955752611160278
     },
     {
       "_id": "0x9921d93b9d8156d9157910bd156567ae2ad09672",
       "behaviour": "other",
       "profile_text": "hop 1 other wallet, hack proceeds lineage (Bybit). Received 50.30 ETH-eq from 1 senders; sent 100.60 ETH-eq to 2 receivers; first forward after 119 min. Sent funds to THORChain router (public explorer label, F18).",
       "hop": 1,
-      "risk_score": 0.486579,
-      "score": 1.6454108953475952
+      "risk_score": 0.350011,
+      "score": 1.7955752611160278
     },
     {
       "_id": "0x9d3a5d084a50ee7a985cef0fb732d95a318770e3",
       "behaviour": "other",
       "profile_text": "hop 1 other wallet, hack proceeds lineage (Bybit). Received 491.73 ETH-eq from 3 senders; sent 330.73 ETH-eq to 3 receivers; first forward after 92 min. Sent funds to THORChain router (public explorer label, F18).",
       "hop": 1,
-      "risk_score": 0.967632,
-      "score": 1.6454108953475952
+      "risk_score": 1.0,
+      "score": 1.7955752611160278
     },
     {
       "_id": "0xad2d1cf855ca427f761ef4f0b386babb1eb86a24",
       "behaviour": "other",
       "profile_text": "hop 1 other wallet, hack proceeds lineage (Bybit). Received 261.45 ETH-eq from 3 senders; sent 161.45 ETH-eq to 2 receivers; first forward after 231 min. Sent funds to THORChain router (public explorer label, F18).",
       "hop": 1,
-      "risk_score": 0.836184,
-      "score": 1.6454108953475952
+      "risk_score": 0.699998,
+      "score": 1.7955752611160278
     },
     {
       "_id": "0xccf77a5b06d9178b101dde6013e8db4623fb9222",
       "behaviour": "other",
       "profile_text": "hop 1 other wallet, hack proceeds lineage (Bybit). Received 41.17 ETH-eq from 1 senders; sent 41.17 ETH-eq to 2 receivers; first forward after 87 min. Sent funds to THORChain router (public explorer label, F18).",
       "hop": 1,
-      "risk_score": 0.433947,
-      "score": 1.6454108953475952
+      "risk_score": 0.7,
+      "score": 1.7955752611160278
     },
     {
       "_id": "0xd3be3322357a79260236124238d34c7e73ba8223",
       "behaviour": "other",
       "profile_text": "hop 1 other wallet, hack proceeds lineage (Bybit). Received 41.45 ETH-eq from 1 senders; sent 102.17 ETH-eq to 2 receivers; first forward after 24 min. Sent funds to THORChain router (public explorer label, F18).",
       "hop": 1,
-      "risk_score": 0.435132,
-      "score": 1.6454108953475952
+      "risk_score": 0.7,
+      "score": 1.7955752611160278
     },
     {
       "_id": "0xe44812e5fb9f272f3f9c238faa339717071b0a7b",
       "behaviour": "other",
       "profile_text": "hop 1 other wallet, hack proceeds lineage (Bybit). Received 402.93 ETH-eq from 4 senders; sent 340.93 ETH-eq to 2 receivers; first forward after 34 min. Sent funds to THORChain router (public explorer label, F18).",
       "hop": 1,
-      "risk_score": 0.948158,
-      "score": 1.6454108953475952
+      "risk_score": 1.0,
+      "score": 1.7955752611160278
     },
     {
       "_id": "0xf09c820caf05237a7296a1a86df8311c6e065685",
       "behaviour": "other",
       "profile_text": "hop 1 other wallet, hack proceeds lineage (Bybit). Received 40.75 ETH-eq from 1 senders; sent 51.87 ETH-eq to 2 receivers; first forward after 38 min. Sent funds to THORChain router (public explorer label, F18).",
       "hop": 1,
-      "risk_score": 0.428289,
-      "score": 1.6454108953475952
+      "risk_score": 0.550009,
+      "score": 1.7955752611160278
     },
     {
       "_id": "0x00e92518056c81d1a2dea266d815edb07444886d",
       "behaviour": "pass_through",
       "profile_text": "hop 1 pass through wallet, hack proceeds lineage (Bybit). Received 40.35 ETH-eq from 1 senders; sent 40.35 ETH-eq to 1 receivers; first forward after 56 min. Sent funds to THORChain router (public explorer label, F18).",
       "hop": 1,
-      "risk_score": 0.427368,
-      "score": 1.6212562322616577
+      "risk_score": 0.7,
+      "score": 1.768565058708191
     },
     {
       "_id": "0x023515f5b24b4961cf2f24b53f0e127523fe03a6",
       "behaviour": "pass_through",
       "profile_text": "hop 1 pass through wallet, hack proceeds lineage (Bybit). Received 126.48 ETH-eq from 1 senders; sent 126.48 ETH-eq to 2 receivers; first forward after 3 min. Sent funds to THORChain router (public explorer label, F18).",
       "hop": 1,
-      "risk_score": 0.706711,
-      "score": 1.6212562322616577
+      "risk_score": 1.0,
+      "score": 1.768565058708191
     },
     {
       "_id": "0x02e128e29bb4f37a506bac595ca52921196b6450",
       "behaviour": "pass_through",
       "profile_text": "hop 1 pass through wallet, hack proceeds lineage (Bybit). Received 51.14 ETH-eq from 1 senders; sent 51.14 ETH-eq to 2 receivers; first forward after 51 min. Sent funds to THORChain router (public explorer label, F18).",
       "hop": 1,
-      "risk_score": 0.490658,
-      "score": 1.6212562322616577
+      "risk_score": 0.7,
+      "score": 1.768565058708191
     },
     {
       "_id": "0x098a9de799f34ebc359cfa9e8f81b439efe5f9de",
       "behaviour": "pass_through",
       "profile_text": "hop 1 pass through wallet, hack proceeds lineage (Bybit). Received 205.48 ETH-eq from 1 senders; sent 205.48 ETH-eq to 2 receivers; first forward after 2 min. Sent funds to THORChain router (public explorer label, F18).",
       "hop": 1,
-      "risk_score": 0.820395,
-      "score": 1.6212562322616577
+      "risk_score": 1.0,
+      "score": 1.768565058708191
     },
     {
       "_id": "0x0dd076d1f2c36e5a3fd0b37ac4ab0ade93c35cd3",
       "behaviour": "pass_through",
       "profile_text": "hop 1 pass through wallet, hack proceeds lineage (Bybit). Received 58.16 ETH-eq from 1 senders; sent 58.16 ETH-eq to 2 receivers; first forward after 27 min. Sent funds to THORChain router (public explorer label, F18).",
       "hop": 1,
-      "risk_score": 0.524868,
-      "score": 1.6212562322616577
+      "risk_score": 1.0,
+      "score": 1.768565058708191
     },
     {
       "_id": "0x0e71fc9e3d1e547874db5a8c88dcaac266c01613",
       "behaviour": "pass_through",
       "profile_text": "hop 1 pass through wallet, hack proceeds lineage (Bybit). Received 59.22 ETH-eq from 1 senders; sent 59.22 ETH-eq to 2 receivers; first forward after 6 min. Sent funds to THORChain router (public explorer label, F18).",
       "hop": 1,
-      "risk_score": 0.528684,
-      "score": 1.6212562322616577
+      "risk_score": 1.0,
+      "score": 1.768565058708191
+    },
+    {
+      "_id": "0x0eddcab89f47f940a631b8c5864c69c9c11ed2e1",
+      "behaviour": "pass_through",
+      "profile_text": "hop 1 pass through wallet, hack proceeds lineage (Bybit). Received 52.19 ETH-eq from 1 senders; sent 52.19 ETH-eq to 2 receivers; first forward after 57 min. Sent funds to THORChain router (public explorer label, F18).",
+      "hop": 1,
+      "risk_score": 0.7,
+      "score": 1.768565058708191
     }
   ]
 }

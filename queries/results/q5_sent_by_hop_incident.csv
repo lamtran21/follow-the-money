@@ -1,7 +1,16 @@
 incident,hop,sent_edges,transfers,eth_eq
 bybit,1,3053,4475,1323881.7
 bybit,2,6079,7919,547936.1
+bybit_q1,1,3053,4475,1327378.3
+bybit_q1,2,6089,8109,551060.0
+bybit_q1,3,10068,30888,888056.4
+infini,1,10,56,57096.5
+infini,2,2,3,0.1
+infini,3,15,16,66.8
 ofac_sdn,1,18,64,1036.2
 ofac_sdn,2,11,31,275.5
+phemex,1,46,72,12499.8
+phemex,2,116,167,7749.8
+phemex,3,198,250,9564.3
 scamsniffer,1,8,8,2.6
 scamsniffer,2,421,446,7.9

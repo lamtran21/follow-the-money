@@ -1,9 +1,9 @@
 {
   "query": "Q10 $graphLookup ask-it-twice",
-  "ran_at": "2026-12-08T21:11:15.224747+00:00",
+  "ran_at": "2026-12-09T03:56:15.084800+00:00",
   "runtime_ms": {
-    "kept_edges": 1560.9,
-    "raw_edges": 2496.0
+    "kept_edges": 1706.4,
+    "raw_edges": 2150.2
   },
   "checks": {
     "result": {
