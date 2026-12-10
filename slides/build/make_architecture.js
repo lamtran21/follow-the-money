@@ -60,26 +60,26 @@ const S = 12, SW = 164, B = 196, BW = 170, SV = 392, GV = 594, MW = 172, V = 794
 const bq = box("bigquery", S, 34, SW, 76, "BigQuery", "Scan history in place", ["crypto_ethereum", "Jan to Mar 2025"], { src: true });
 const lab = box("labels", S, 118, SW, 76, "Label lists", "Seed and exit labels", ["FBI, OFAC, ScamSniffer, incidents"], { src: true });
 const cg = box("prices", S, 202, SW, 62, "Binance prices", "Daily ETH close in USD", [], { src: true });
-const al = box("alchemy", S, 310, SW, 76, "Alchemy", "Live Ethereum blocks", ["WebSocket newHeads", "7,200 blocks a day"], { src: true });
+const al = box("alchemy", S, 310, SW, 76, "Public node", "Live Ethereum blocks", ["WebSocket newHeads", "7,200 blocks a day"], { src: true });
 
 const gcs = box("gcs_bronze", B, 34, BW, 224, "Cloud Storage", "Keep raw files",
   ["bronze/eth_value_edges/ month=2025-01..03", "bronze/contracts/", "bronze/labels/", "bronze/prices/", "Parquet, one export per month"]);
-const lis = box("listener", B, 300, BW, 58, "Listener on VM", "Blocks to transfers", [], { stream: true });
+const lis = box("listener", B, 300, BW, 58, "Listener (laptop)", "Blocks to transfers", [], { stream: true });
 const rp = box("redpanda", B, 366, BW, 70, "Redpanda (Kafka)", "Buffer live and replay", ["eth.transfers, .replay"], { stream: true });
-const arc = box("archive", B, 444, BW, 46, "GCS stream archive", "Every message read", [], { stream: true });
+const arc = box("archive", B, 444, BW, 46, "Stream archive", "Parquet, every message", [], { stream: true });
 
 const sil = box("spark_silver", SV, 34, MW, 166, "Spark on Dataproc", "Clean and conform",
   ["dedupe on edge_id, drop dust", "add ETH-eq and USD", "tag contracts, date labels", "silver/transfers, addresses, labels, prices_daily"]);
 const gld = box("spark_gold", GV, 34, MW, 166, "Spark on Dataproc", "Expand hops, build features",
   ["hops 1-3, hubs and contracts terminal", "gold/hop_edges", "gold/wallet_features", "gold/watchlist, gold/alerts"]);
 const ss = box("spark_stream", GV, 330, MW, 96, "Spark Streaming", "Score live transfers",
-  ["job on Dataproc", "watchlist join", "pass-through join"], { stream: true });
+  ["local Docker", "watchlist join", "pass-through join"], { stream: true });
 
 const neo = box("neo4j", V, 34, VW, 58, "Neo4j Aura", "Graph, PageRank, paths", []);
 const atl = box("atlas", V, 100, VW, 76, "MongoDB Atlas", "Serve alerts and profiles", ["Atlas Search, MQL"]);
 const duck = box("duckdb", V, 184, VW, 58, "DuckDB", "Backtest on gold Parquet", []);
-const oll = box("ollama", V, 300, VW, 76, "Ollama + MongoDB MCP", "Explain each alert", ["qwen2.5:7b, local, read-only"], { stream: true });
-const st = box("streamlit", V, 400, VW, 76, "Streamlit (Cloud Run)", "Show alerts and results", ["reads Atlas, Neo4j, Parquet"], { stream: true });
+const oll = box("ollama", V, 300, VW, 76, "Ollama + MongoDB MCP", "Explain each alert", ["qwen2.5:3b, local, read-only"], { stream: true });
+const st = box("streamlit", V, 400, VW, 76, "Streamlit (local)", "Show alerts and results", ["reads Atlas, Neo4j, Parquet"], { stream: true });
 
 // arrows
 const defs = `<defs>
@@ -109,10 +109,10 @@ path_([[ss.cx, ss.b], [ss.cx, 467], [arc.r + 2, 467]], true, "archive", (arc.r +
 path_([[atl.r, 125], [990, 125], [990, 330], [oll.r + 2, 330]], true, "MCP", 984, 276, { anchor: "end", both: true });
 path_([[oll.cx, oll.b], [oll.cx, st.y - 2]], true, "ask()", oll.cx + 8, 393, { anchor: "start" });
 // footer
-parts.push(`<text x="8" y="514" font-size="11.5" fill="${COL.muted}">Google Cloud us-central1: Dataproc ftm-spark (12 vCPU) and VM ftm-kafka (2 vCPU). Dark arrows: batch. Teal: stream and serving. Run: bash infra/run_all.sh</text>`);
+parts.push(`<text x="8" y="514" font-size="11.5" fill="${COL.muted}">Batch on Google Cloud us-central1, Dataproc ftm-spark (12 vCPU). Stream and serving run in Docker on the laptop. Dark arrows: batch. Teal: stream and serving.</text>`);
 
 const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="${W}" height="${H}" viewBox="0 0 ${W} ${H}" font-family="Arial, Helvetica, sans-serif">
-<title>Follow the Money architecture: BigQuery to GCS bronze, Spark on Dataproc to silver and gold, Neo4j Aura, MongoDB Atlas and DuckDB; Alchemy to a listener VM, Redpanda, Spark Structured Streaming, Atlas alerts and a GCS archive; Ollama over the MongoDB MCP server; Streamlit on Cloud Run.</title>
+<title>Follow the Money architecture: BigQuery to GCS bronze, Spark on Dataproc to silver and gold, Neo4j Aura, MongoDB Atlas and DuckDB; a public node to a local listener, Redpanda, Spark Structured Streaming, MongoDB alerts and a Parquet archive in Docker; Ollama over the MongoDB MCP server; Streamlit.</title>
 <rect width="${W}" height="${H}" fill="#FFFFFF"/>
 ${defs}
 ${parts.join("\n")}

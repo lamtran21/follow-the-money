@@ -39,10 +39,10 @@ Every alert document has: `_id = alert_id`, `tx_hash, edge_id, address, alert_ty
 
 ## Live feed limits
 
-* Native ETH comes from top-level transactions only. Internal ETH transfers (contract calls that move ETH) need `trace_block` or `debug_traceBlockByHash`. The Alchemy free tier and public nodes do not serve them. Batch bronze (BigQuery traces) has them.
+* Native ETH comes from top-level transactions only. Internal ETH transfers (contract calls that move ETH) need `trace_block` or `debug_traceBlockByHash`. Free public nodes do not serve them. Batch bronze (BigQuery traces) has them.
 * Tokens: the 8 whitelisted contracts (WETH, USDT, USDC, DAI, stETH, wstETH, mETH, cmETH; findings F6), all `Transfer` logs, zero values dropped.
 * Reorgs: orphaned edges stay in Kafka and the archive with their `block_hash`. Silver drops non-canonical block hashes.
-* Without an Alchemy key, the keyless public node works: `wss://ethereum-rpc.publicnode.com` and `https://ethereum-rpc.publicnode.com`.
+* The listener uses the keyless public node: `wss://ethereum-rpc.publicnode.com` and `https://ethereum-rpc.publicnode.com`.
 
 ## Local run (tested 2026-12-08)
 

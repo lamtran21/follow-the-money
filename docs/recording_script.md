@@ -14,47 +14,47 @@ On February 21, 2025, Lazarus stole about 1.5 billion dollars from Bybit. Follow
 
 Three kinds of public data. History: BigQuery's Ethereum dataset, 154.4M transfers for January to March 2025, exported once. Labels: 2,705 seed wallets from the FBI, OFAC and ScamSniffer lists. Live: about 7,200 blocks a day from a public node. The hard parts: the theft was an internal call, so only traces hold it; spam tokens fake transfers; and lists change, so labels carry dates.
 
-## Slide 4  [1:10-2:11]
+## Slide 4  [1:10-2:12]
 
-Two lanes share one watchlist. Batch runs on Google Cloud. I export 90 days from BigQuery once, 25.3 GB, into bronze on Cloud Storage. Spark on Dataproc cleans it into silver, then builds gold: a 3-hop graph from the seeds, wallet features and the watchlist. Spark, because one table shuffles 29.2 GB, and the 90-day walk takes 15.6 minutes on the cluster. Gold loads into one store per access pattern: Neo4j for paths and PageRank, Atlas for wallet profiles and alerts, DuckDB for backtest scans. The stream runs in Docker on my laptop. New blocks go into Redpanda, which speaks the Kafka API and replays by offset. Spark Streaming joins each transfer to the watchlist, the blue arrow, and writes alerts to MongoDB keyed by transaction, wallet and type, so a rerun never doubles one. A local model explains each alert through a read-only MongoDB MCP server, so no data leaves the machine.
+Two lanes share one watchlist. Batch runs on Google Cloud. I export 90 days from BigQuery once, 25.3 GB, into bronze on Cloud Storage. Spark on Dataproc cleans it into silver, then builds gold: a 3-hop graph from the seeds, wallet features and the watchlist. Spark, because one table shuffles 29.2 GB, and the 90-day walk takes 15.6 minutes on the cluster. Gold loads into one store per access pattern: Neo4j for paths and PageRank, Atlas for wallet profiles and alerts, DuckDB for backtest scans. The stream runs in Docker on my laptop. New blocks go into Redpanda, which speaks the Kafka API and replays by offset. Spark Streaming joins each transfer to the watchlist, the arrow in the middle, and writes alerts to MongoDB keyed by transaction, wallet and type, so a rerun never doubles one. A local model explains each alert through a read-only MongoDB MCP server, so no data leaves the machine.
 
-## Slide 5  [2:11-2:44]
+## Slide 5  [2:12-2:45]
 
 The EDA shaped the cleaning. 53.4% of transactions move no value. 64% of token transfers use unknown tokens, mostly spam, so I follow ETH and 8 real assets. Degree is extremely skewed: most senders pay one receiver, and 1,934 hubs pay more than 500. The extreme outlier, the USDT contract, has 802k senders. Without a stop, two hops reach most of the chain, so the walk stops at hubs. Silver drops 3.45M dust rows and finds zero duplicate keys and zero missing prices.
 
-## Slide 6  [2:44-3:02]
+## Slide 6  [2:45-3:03]
 
 The money moves fast and keeps moving. 79 wallets in the first day, 1,639 by day three, 5,266 in a week. The FBI-listed wallets paid out on 11 straight days. So a one-time snapshot is stale within a day, and the watchlist refreshes during the incident.
 
-## Slide 7  [3:02-3:29]
+## Slide 7  [3:03-3:30]
 
 This is the behavioural signal. 88.9% of Bybit hop-1 wallets forward almost exactly what they received within 30 minutes. The median wallet holds the money 4.8 minutes. Across all 2.3M wallets with at least 1 ETH, 47% do the same, so the lift is 1.9 times. On its own the pattern is too common. Combined with the graph it catches unlisted wallets one hop past the watchlist.
 
-## Slide 8  [3:29-3:56]
+## Slide 8  [3:30-3:57]
 
 Before the results, the check. The 2-hop count is computed five ways on three kinds of store. BigQuery SQL and a DuckDB path walk give 7,161. Spark SQL on Dataproc over the 90-day bronze gives 7,161. Cypher in Neo4j Aura gives 7,161. MQL graphLookup in Atlas gives 7,161. All five agree. Without the time and hub rules, graphLookup on raw edges gives 7,703, so the pruning matters.
 
-## Slide 9  [3:56-4:22]
+## Slide 9  [3:57-4:23]
 
 The heavy work runs where the data lives. Spark does the 3-hop walk and the window functions over millions of wallets. Neo4j runs PageRank and shortest paths. Spark Streaming runs a watermarked stream-stream join, and its alerts equal the same join in DuckDB, 2,000 for 2,000. Every query has a second engine checking it. And it scales: 7.6 times the rows took 3.6 times the time.
 
-## Slide 10  [4:22-4:52]
+## Slide 10  [4:23-4:53]
 
 The main result. I seeded the graph with the exploiter address only, known at 14:16 UTC on February 21. The 51 FBI addresses are the held-out answer key. The exploiter sent 503,383 ETH-equivalent straight to 42 of them on day 0, so hop 1 already flags 42 of 51. Within three hops the graph flags all 51. The median lead over the FBI list is 4.3 days. List matching flags zero before February 26.
 
-## Slide 11  [4:52-5:20]
+## Slide 11  [4:53-5:20]
 
 An analyst cannot review thousands of wallets. Ranked by tainted ETH, the top 51 hold 44 of the FBI wallets and the top 100 hold all 51. Flagging everyone downstream means 3,463 wallets, 35 times the work. The PageRank risk score did not rank well here, precision zero, so the queue uses taint. With settings frozen on Bybit, the Phemex hack found all 4 laundering wallets, 12 hours early.
 
-## Slide 12  [5:20-5:50]
+## Slide 12  [5:20-5:51]
 
 The live path, run in Docker on live mainnet: a transfer goes from Kafka to a stored alert in 2.66 seconds at the median, over 71 live alerts. On the Bybit replay, MongoDB and the Parquet archive both hold 15,036 alerts, so nothing is lost or doubled. For explanations, code reads each alert's facts through the read-only MongoDB MCP server and qwen2.5:3b writes the narrative. Across 100 explanations it cited 441 numbers, and none were wrong.
 
-## Slide 13  [5:50-6:20]
+## Slide 13  [5:51-6:21]
 
 My recommendation for an exchange compliance team: during an incident, refresh the graph watchlist every hour, a cadence set by the day-one spread and still to be tested, and send the top 100 wallets by taint to analysts, each with its explanation. That flags laundering wallets 4.3 days before the list, keeps the queue 35 times smaller, and scores live deposits in seconds. Next are exit labels, swap tracing and more incidents. Now the demo.
 
-## Demo  [6:20-9:05]
+## Demo  [6:21-9:06]
 
 DEMO in Streamlit (about 2:45). Ten minutes before: start Docker Desktop and ollama, then bash infra/demo_up.sh (containers, Spark stream job, live listener, dashboard). Warm the model with one question. Open http://localhost:8501.
 1. Live feed (45 s): the red LIVE bar ticks every second and a new mainnet block lands every 12 s. Point at transfers scored by Spark in the last 10 minutes, the alerts panel under it, and Kafka-to-alert latency.
@@ -62,4 +62,4 @@ DEMO in Streamlit (about 2:45). Ten minutes before: start Docker Desktop and oll
 3. Graph (45 s): click a top conduit in the table. The paths from the Bybit seeds come from Neo4j; the orange node is the THORChain router. Open the profile document from MongoDB.
 4. Ask the analyst (45 s): ask 'How many wallets have risk_score >= 0.9?'. The local model calls the MongoDB MCP tool, and the page shows the tool call and the answer. Ask it first and talk over the wait, then close on the recommendation.
 
-Total: 9:05
+Total: 9:06

@@ -249,7 +249,7 @@ T(s, S("the time for {scale_rows_x}x the rows: gold hops took {gold_hops_runtime
 notes(s, "[x]\nThe heavy work runs where the data lives. Spark does the 3-hop walk and the window functions over millions of wallets. Neo4j runs PageRank and shortest paths. Spark Streaming runs a watermarked stream-stream join, and its alerts equal the same join in DuckDB, 2,000 for 2,000. Every query has a second engine checking it. And it scales: {scale_rows_x} times the rows took {scale_time_x} times the time.");
 
 // ---------------------------------------------------------------- 6. Backtest A
-s = slide("Seeded with the exploiter alone, the graph flagged {fbi_hop1} of 51 FBI wallets {lead_days} days early");
+s = slide("Seeded with the exploiter alone, the graph flagged all 51 FBI wallets a median {lead_days} days before the FBI list");
 bars(s, [{ label: "Hop 1", value: N.fbi_hop1, color: ACC }, { label: "Within 2 hops", value: N.fbi_hop2 },
   { label: "Within 3 hops", value: N.fbi_hop3 }, { label: "List matching", value: 0 }], 0.6, 1.5, 5.6, 3.0, { max: 51, vsize: 18 });
 T(s, "FBI wallets flagged before the Feb 26 list, of 51", { x: 0.6, y: 1.25, w: 5.6, h: 0.3, fontSize: 12, color: GREY });
@@ -280,7 +280,7 @@ notes(s, "[x]\nThe live path, run in Docker on live mainnet: a transfer goes fro
 // ---------------------------------------------------------------- 9. Recommendation
 s = slide("Refresh the graph watchlist hourly during an incident and send the top {queue_day} to analysts");
 {
-  const R = [["{lead_days} days", "earlier than the FBI list", "{fbi_hop3} of 51 FBI wallets flagged from one seed address"],
+  const R = [["{lead_days} days", "median lead over the FBI list", "{fbi_hop3} of 51 FBI wallets flagged within 3 hops of one seed address"],
     ["{queue_cut_x}x", "smaller review queue", "top {queue_day} by taint hold all 51"],
     ["{p50_s} s", "from Kafka to a stored alert", "0 wrong numbers in 100 checked explanations"]];
   R.forEach(([big, a, b], i) => {

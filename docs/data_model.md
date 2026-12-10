@@ -56,5 +56,5 @@ The local model (`qwen2.5:7b` in Ollama) reads Atlas through the MongoDB MCP ser
 
 | Store | Cap | Rule |
 |---|---|---|
-| Neo4j AuraDB Free | 200k nodes, 400k relationships | Gold graph capped at 150k nodes and 350k relationships. Hop 3 loads only wallets with 1 ETH-eq or more of taint if needed. Loaded: `[[neo4j_nodes]]` nodes, `[[neo4j_rels]]` relationships. |
+| Neo4j AuraDB Free | 200k nodes, 400k relationships | Gold graph capped at 150k nodes and 350k relationships. Hop 3 loads only wallets with 1 ETH-eq or more of taint if needed. Loaded on Aura: 10,610 nodes, 29,258 relationships. |
 | MongoDB Atlas M0 | 512 MB | Capped at 300 MB: profiles limited as above, alerts expire after 14 days. |
