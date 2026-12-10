@@ -151,7 +151,7 @@ Each file has a header with the question, the store, how the result is checked, 
 | Ask it twice | Five engines agree on the 2-hop count | BigQuery, DuckDB, Spark SQL, Cypher and MQL all return 7,161 |
 | Base | List-only screening | 0 of 7,161 downstream wallets before Feb 26 |
 
-Ranking by the frozen PageRank risk score gave precision@51 of 0 in backtest A. The queue result comes from ranking by tainted ETH.
+Ranking by the frozen PageRank risk score gave precision@51 of 0 in backtest A. The queue result comes from ranking by tainted ETH. Every finding with its source: [`findings.md`](findings.md).
 
 ## Repo map
 
@@ -171,11 +171,12 @@ queries/             Q1-Q10 and results/
 skills/              skills.md, aml-alert-triage/, ask-it-twice/, mcp/
 docs/                architecture, data_sources, data_model, ai_validation, agent_instructions, results/
 figures/  slides/    charts and the final deck
+findings.md          every finding with its source
 ```
 
 ## How the agents were controlled
 
-The pipeline was built by Claude Code agents working in parallel, one owner per folder. The rulebook each agent received is [`docs/agent_instructions.md`](docs/agent_instructions.md): file ownership, a spending rule (only two agents could run billed Google Cloud work, every BigQuery query dry-run and capped), secrets from `.env`, no invented data, and a header plus saved result for every query. The plan they executed is [`docs/advisor_memo.md`](docs/advisor_memo.md). Each agent reported its numbers in `docs/results/`. Reusable procedures for the AI step live in [`skills/`](skills/), indexed by `skills/skills.md`.
+The pipeline was built by Claude Code agents working in parallel, one owner per folder. The rulebook each agent received is [`docs/agent_instructions.md`](docs/agent_instructions.md): file ownership, a spending rule (only two agents could run billed Google Cloud work, every BigQuery query dry-run and capped), secrets from `.env`, no invented data, and a header plus saved result for every query. The plan they executed is [`docs/advisor_memo.md`](docs/advisor_memo.md). Each agent reported its numbers in `docs/results/`, and the lead agent merged them into [`findings.md`](findings.md). Reusable procedures for the AI step live in [`skills/`](skills/), indexed by `skills/skills.md`.
 
 ## Deck
 
