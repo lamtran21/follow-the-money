@@ -2,7 +2,7 @@
 -- Question: share of all EOAs active in Q1 2025 (>= 1 ETH-eq received) that forward 95-105% of what they
 --           received with a first outflow within 30 minutes of their first inflow, compared with the
 --           Bybit hop-1 EOAs (prod run, same definition). Lift = tainted share / population share.
--- Store:    Spark SQL on Dataproc over gs://ftm-aml-2ca76245/silver/{transfers,addresses} and
+-- Store:    Spark SQL on Dataproc over gs://<bucket>/silver/{transfers,addresses} and
 --           gold/hop_nodes/run=prod. Run by src/gold/gold_features.py --population (statement 1 creates
 --           the view q4_wallets, statement 2 returns the summary). Dust rows (< 1e-9 ETH-eq) excluded.
 -- Check:    10 random pass-through wallets from q4_wallets are recomputed from raw silver rows with the

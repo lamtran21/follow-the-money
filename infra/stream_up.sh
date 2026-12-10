@@ -7,7 +7,7 @@
 #   bash infra/stream_up.sh              # everything: secrets, upload, firewall, VM, cluster, job
 #   STEP=job bash infra/stream_up.sh     # one step only: secrets|upload|firewall|vm|cluster|job
 #
-# Account and project follow src/common/gcp.py: llamatrn212@gmail.com, project-2ca76245-f5c5-4ca6-924.
+# Account, project and bucket come from .env (GCP_ACCOUNT, GCP_PROJECT, GCS_BUCKET).
 # Needs in .env: ETH_WS_URL, ETH_HTTP_URL (Alchemy), ATLAS_URI_WRITER or MONGODB_URI_WRITER, GCS_BUCKET.
 #
 # Cost per hour (us-central1 on-demand list prices, estimate):
@@ -23,12 +23,12 @@
 set -euo pipefail
 cd "$(dirname "$0")/.."
 
-ACCOUNT=llamatrn212@gmail.com
-PROJECT=project-2ca76245-f5c5-4ca6-924
+ACCOUNT=${GCP_ACCOUNT:?set GCP_ACCOUNT in .env}
+PROJECT=${GCP_PROJECT:?set GCP_PROJECT in .env}
 REGION=us-central1
 ZONE=${ZONE:-us-central1-a}
 set -a; [ -f .env ] && . ./.env; set +a
-BUCKET=${GCS_BUCKET:-ftm-aml-2ca76245}
+BUCKET=${GCS_BUCKET:?set GCS_BUCKET in .env}
 VM=ftm-kafka
 CLUSTER=${STREAM_CLUSTER:-ftm-stream}
 SPARK_KAFKA_PKG=${SPARK_KAFKA_PKG:-org.apache.spark:spark-sql-kafka-0-10_2.12:3.5.1}   # Dataproc 2.2 = Spark 3.5.1

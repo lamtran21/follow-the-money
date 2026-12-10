@@ -1,6 +1,6 @@
 -- Q1. Bronze export: all value-bearing ETH transfers and whitelisted token transfers for one month.
 -- Store:  BigQuery (bigquery-public-data.crypto_ethereum) -> GCS Parquet
---         gs://ftm-aml-2ca76245/bronze/eth_value_edges/month=YYYY-MM/part-*.parquet
+--         gs://<bucket>/bronze/eth_value_edges/month=YYYY-MM/part-*.parquet
 -- Run by: src/bronze/export_bigquery.py (renders {START} {END}; one job per month, dry-run first,
 --         maximum_bytes_billed = 100 GB; logged in data/bq_cost_log.csv)
 -- How:    the SELECT below runs as a query job into `aml.bronze_edges_<yyyy_mm>` (pruned scan, ~60 GB/month),

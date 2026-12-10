@@ -1,6 +1,6 @@
 """Silver transfers: bronze value edges -> one clean row per value transfer.
 
-usage: spark-submit silver_transfers.py --base gs://ftm-aml-2ca76245 [--months 2025-01,2025-02]
+usage: spark-submit silver_transfers.py --base gs://<bucket> [--months 2025-01,2025-02]
 
 Steps (memo Section 2 Layers, Section 4 data model):
  1. edge_id = tx_hash + ':' + (trace_address or 'log' + log_index); dedupe on edge_id.

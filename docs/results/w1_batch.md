@@ -27,7 +27,7 @@ Headline numbers:
 
 ## Bucket
 
-`gs://ftm-aml-2ca76245` (us-central1, STANDARD, uniform access). `GCS_BUCKET=ftm-aml-2ca76245` was added to `.env` (the key was absent).
+`gs://<bucket>` (us-central1, STANDARD, uniform access). `GCS_BUCKET=<bucket>` was added to `.env` (the key was absent).
 
 ## Bronze (BigQuery → GCS), 2026-12-08
 
@@ -41,7 +41,7 @@ Command: `python src/bronze/export_bigquery.py` (query `queries/q1_bronze_export
 | contracts (all history, one row per address) | 5.86 | 5.86 | 109,964,621 | 5.83 | 176 | 9 | 18 |
 | **Total** | 207.99 | 206.61 | **154,377,978 transfers** | | 753 | | |
 
-Bronze on GCS: 25.3 GB Parquet (`gcloud storage du -s gs://ftm-aml-2ca76245/bronze/`). Spark read 154,377,978 rows from `bronze/eth_value_edges/` (silver_transfers `bronze_rows`), equal to the sum of the three staging tables.
+Bronze on GCS: 25.3 GB Parquet (`gcloud storage du -s gs://<bucket>/bronze/`). Spark read 154,377,978 rows from `bronze/eth_value_edges/` (silver_transfers `bronze_rows`), equal to the sum of the three staging tables.
 
 Staging tables `aml.bronze_edges_2025_0{1,2,3}` and `aml.bronze_contracts` expire 3 days after creation (2026-12-11).
 

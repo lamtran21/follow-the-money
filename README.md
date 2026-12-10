@@ -5,7 +5,7 @@ Exchanges screen deposits against lists of known illicit wallets. Stolen funds r
 This pipeline seeds from published lists, expands through 90 days of Ethereum history in Spark on Dataproc, ranks wallets in Neo4j, scores each new transfer in Spark Structured Streaming, and explains each alert with a local model over the MongoDB MCP server.
 
 Author: Lam Tran. Course: Scalable Data Systems & AI Pipelines, final project.
-Deck: [`slides/Final_Presentation_Lean.pptx`](slides/Final_Presentation_Lean.pptx) | Talk and demo script: [`docs/recording_script.md`](docs/recording_script.md) | Recording: added after the talk
+Deck: [`slides/Final_Presentation_Lean.pptx`](slides/Final_Presentation_Lean.pptx)
 
 ![Architecture](docs/architecture.png)
 
@@ -28,23 +28,21 @@ Outputs land in `data/` locally and in `gs://<bucket>/` on Google Cloud. Keys an
 
 | Part | Where it ran | Evidence |
 |---|---|---|
-| BigQuery export to bronze | Google Cloud, 206.6 GB billed once | `data/bq_cost_log.csv`, `docs/results/w1_batch.md` |
-| Silver and gold Spark jobs | Dataproc cluster `ftm-spark`, 12 vCPU | `infra/dataproc/logs_*.txt`, `data/gold/metrics/` |
+| BigQuery export to bronze | Google Cloud, 206.6 GB billed once | `docs/results/w1_batch.md` |
+| Silver and gold Spark jobs | Dataproc cluster `ftm-spark`, 12 vCPU | `docs/results/w1_batch.md` |
 | Graph | Neo4j Aura (10,610 nodes, 29,258 relationships) and a local Neo4j container | `docs/results/w3_graph.md` |
 | Wallet profiles | MongoDB Atlas M0 and the local `ftm-atlas` container | `docs/results/w5_serve.md` |
 | Stream | Local Docker: Redpanda and Spark Structured Streaming on live mainnet blocks from a public node | `docs/results/w4_streaming.md` |
 | AI explanations | Local Ollama, `qwen2.5:3b`, over the MongoDB MCP server | `docs/ai_validation.md`, `docs/results/w6_ai.md` |
 | Dashboard | Local Streamlit | `src/serve/app/` |
 
-The cloud stream scripts (`infra/stream_up.sh`, `infra/stream_down.sh`) and the Cloud Run Dockerfile are written and checked with `bash -n` and `docker build`. They have not been run.
-
 ## Layers
 
 | Layer | What it does | Where |
 |---|---|---|
-| Bronze | Raw rows as extracted, append-only: 154.4M value transfers, 110.0M contract addresses, labels, prices, every stream message | `gs://ftm-aml-2ca76245/bronze/` (25.3 GB Parquet), Kafka topics `eth.transfers`, `eth.transfers.replay` |
-| Silver | Dedupe on `edge_id`, drop dust, add ETH-equivalent, tag contracts, date the labels | `gs://ftm-aml-2ca76245/silver/` (31.3 GB) |
-| Gold | Time-respecting hop edges, wallet features, risk scores, watchlist, alerts, explanations, backtests | `gs://ftm-aml-2ca76245/gold/`, Neo4j, MongoDB `aml.*` |
+| Bronze | Raw rows as extracted, append-only: 154.4M value transfers, 110.0M contract addresses, labels, prices, every stream message | `gs://<bucket>/bronze/` (25.3 GB Parquet), Kafka topics `eth.transfers`, `eth.transfers.replay` |
+| Silver | Dedupe on `edge_id`, drop dust, add ETH-equivalent, tag contracts, date the labels | `gs://<bucket>/silver/` (31.3 GB) |
+| Gold | Time-respecting hop edges, wallet features, risk scores, watchlist, alerts, explanations, backtests | `gs://<bucket>/gold/`, Neo4j, MongoDB `aml.*` |
 
 Grain and keys for every table: [`docs/data_model.md`](docs/data_model.md). Sizes, dates, fields, access and rights for every source: [`docs/data_sources.md`](docs/data_sources.md).
 
@@ -61,11 +59,11 @@ Grain and keys for every table: [`docs/data_model.md`](docs/data_model.md). Size
 | MongoDB (Atlas and local) | Serve profiles, alerts and explanations by key; Atlas Search | One document per wallet or alert, text search |
 | DuckDB | Backtests and checks over gold Parquet | Fast column scans on a laptop |
 | Ollama + MongoDB MCP | Explain each alert from stored facts, read-only | The model reads facts through a read-only tool |
-| Streamlit | Live alerts, incident replay, graph, analyst chat, validation | One app over all three stores |
+| Streamlit | Live alerts, incident replay, graph, analyst chat | One app over all three stores |
 
 ## Run it
 
-Copy `.env.example` to `.env` and fill in the values: `GCP_PROJECT`, `GCS_BUCKET`, `MONGODB_URI_WRITER`, `MONGODB_URI_READER`, the Neo4j settings, and `ETH_WS_URL` / `ETH_HTTP_URL` (the keyless `wss://ethereum-rpc.publicnode.com` works). Run from the project root in Git Bash.
+Copy `.env.example` to `.env` and fill in the values: `GCP_ACCOUNT`, `GCP_PROJECT`, `GCP_REGION`, `GCS_BUCKET`, `MONGODB_URI_WRITER`, `MONGODB_URI_READER`, the Neo4j settings, and `ETH_WS_URL` / `ETH_HTTP_URL` (the keyless `wss://ethereum-rpc.publicnode.com` works). Run from the project root in Git Bash.
 
 **1. Bronze (BigQuery, billed).** Every query is dry-run first and capped.
 
@@ -153,33 +151,32 @@ Each file has a header with the question, the store, how the result is checked, 
 | Ask it twice | Five engines agree on the 2-hop count | BigQuery, DuckDB, Spark SQL, Cypher and MQL all return 7,161 |
 | Base | List-only screening | 0 of 7,161 downstream wallets before Feb 26 |
 
-Ranking by the frozen PageRank risk score gave precision@51 of 0 in backtest A. The queue result comes from ranking by tainted ETH. Full log of findings: [`findings.md`](findings.md).
+Ranking by the frozen PageRank risk score gave precision@51 of 0 in backtest A. The queue result comes from ranking by tainted ETH.
 
 ## Repo map
 
 ```
 README.md            this file
 .env.example         every variable name, no values
-infra/               dataproc/ (cluster, submit, gold jobs), vm/ (cloud stream compose), stream_up.sh, stream_down.sh, replay_bybit.sh
+infra/               dataproc/ (cluster, submit, gold jobs), demo_up.sh, demo_down.sh, replay_bybit.sh
 src/bronze/          export_bigquery.py, pull_labels.py, pull_prices.py
 src/silver/          silver_transfers.py, silver_addresses.py, silver_labels.py
 src/gold/            gold_hops.py, gold_features.py, watchlist.py
 src/graph/           load_neo4j.py, pagerank_gds.py, score_graph.py, run_cypher_queries.py
 src/streaming/       live_listener.py, replay_producer.py, spark_score_stream.py, docker-compose.yml
-src/serve/           load_mongo.py, atlas_indexes.py, run_mql_queries.py, app/ (Streamlit + Dockerfile)
+src/serve/           load_mongo.py, atlas_indexes.py, run_mql_queries.py, app/ (Streamlit)
 src/ai/              agent.py, explain_alerts.py, validate.py, mcp_bridge.py
 src/eda/             EDA scripts
 queries/             Q1-Q10 and results/
 skills/              skills.md, aml-alert-triage/, ask-it-twice/, mcp/
-docs/                architecture, data_sources, data_model, ai_validation, recording_script, agent_instructions, results/
-figures/  slides/    charts, deck generator (slides/build/build_lean.js) and the deck
-findings.md          every number with its source
+docs/                architecture, data_sources, data_model, ai_validation, agent_instructions, results/
+figures/  slides/    charts and the final deck
 ```
 
 ## How the agents were controlled
 
-The pipeline was built by Claude Code agents working in parallel, one owner per folder. The rulebook each agent received is [`docs/agent_instructions.md`](docs/agent_instructions.md): file ownership, a spending rule (only two agents could run billed Google Cloud work, every BigQuery query dry-run and capped), secrets from `.env`, no invented data, and a header plus saved result for every query. The plan they executed is [`docs/advisor_memo.md`](docs/advisor_memo.md). Each agent reported numbers in `docs/results/`, and the lead agent merged them into `findings.md`. Reusable procedures for the AI step live in [`skills/`](skills/), indexed by `skills/skills.md`.
+The pipeline was built by Claude Code agents working in parallel, one owner per folder. The rulebook each agent received is [`docs/agent_instructions.md`](docs/agent_instructions.md): file ownership, a spending rule (only two agents could run billed Google Cloud work, every BigQuery query dry-run and capped), secrets from `.env`, no invented data, and a header plus saved result for every query. The plan they executed is [`docs/advisor_memo.md`](docs/advisor_memo.md). Each agent reported its numbers in `docs/results/`. Reusable procedures for the AI step live in [`skills/`](skills/), indexed by `skills/skills.md`.
 
 ## Deck
 
-Every number in the deck comes from `slides/build/final_numbers.json`. Rebuild with `node slides/build/build_lean.js`.
+Every number in the deck comes from `slides/build/final_numbers.json` in the GitHub repo. Rebuild with `node slides/build/build_lean.js`.

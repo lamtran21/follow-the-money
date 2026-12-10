@@ -1,6 +1,6 @@
 """BigQuery helper pinned to the project's Google account.
 
-All Google Cloud calls in this project must go through llamatrn212@gmail.com.
+All Google Cloud calls go through one account, GCP_ACCOUNT in .env.
 Application Default Credentials on this machine point to a different account,
 so we never use ADC: we mint a short-lived OAuth token from the gcloud CLI for
 the pinned account and hand it to the BigQuery client explicitly.
@@ -9,15 +9,24 @@ Every query is dry-run first and run with a hard maximum_bytes_billed cap.
 """
 from __future__ import annotations
 
+import os
 import shutil
 import subprocess
 import time
+from pathlib import Path
 
 from google.cloud import bigquery
 from google.oauth2.credentials import Credentials
 
-GCP_ACCOUNT = "llamatrn212@gmail.com"
-GCP_PROJECT = "project-2ca76245-f5c5-4ca6-924"
+_ENV = Path(__file__).resolve().parents[2] / ".env"
+if _ENV.exists():  # existing environment variables win; values are never printed
+    for _line in _ENV.read_text(encoding="utf-8").splitlines():
+        _k, _, _v = _line.partition("=")
+        if _v.strip() and not _line.lstrip().startswith("#"):
+            os.environ.setdefault(_k.strip(), _v.strip().strip('"').strip("'"))
+
+GCP_ACCOUNT = os.environ.get("GCP_ACCOUNT", "")  # set GCP_ACCOUNT and GCP_PROJECT in .env
+GCP_PROJECT = os.environ.get("GCP_PROJECT", "")
 DATASET = "aml"  # derived tables live in {GCP_PROJECT}.aml (location US)
 LOCATION = "US"
 DEFAULT_MAX_GB = 40  # hard per-query cap; free tier is 1 TiB / month

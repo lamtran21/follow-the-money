@@ -1,6 +1,6 @@
 """Gold watchlist: one row per wallet for the streaming join (memo Section 4, gold/watchlist).
 
-usage: spark-submit watchlist.py --base gs://ftm-aml-2ca76245 [--run prod] [--version w1_2026-12-08]
+usage: spark-submit watchlist.py --base gs://<bucket> [--run prod] [--version w1_2026-12-08]
 
 Rows:
   - every non-exit labelled address (FBI, OFAC, ScamSniffer, incident seeds): risk_score 1.0, hop 0

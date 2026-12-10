@@ -11,7 +11,7 @@ spark_score_stream.py   per topic (own watermark): archive │ LIST_HIT + GRAPH_
    └─► MongoDB aml.stream_metrics                 one doc per archive micro-batch (ingest → write latency)
 ```
 
-`<out>` is a local path (`data/stream/v2`) or `gs://<bucket>` on Dataproc.
+`<out>` is a local path, for example `data/stream/v2`.
 
 | File | Purpose |
 |---|---|
@@ -91,18 +91,5 @@ Notes:
 * Live starts at `latest`, replay at `earliest`. Checkpoints under `<out>/checkpoints/<source>_<query>` resume both after a restart.
 * Each topic has its own queries and watermark (`--live-watermark 10 minutes`, `--replay-watermark 2 hours`). One watermark across both would mark all 2025 replay rows late.
 * Native Windows Spark fails at start-up (loopback SocketException, see F22). Spark runs in `apache/spark:3.5.3-python3`.
-
-## Cloud run (scripts written, not run by W4)
-
-| Script | What it does |
-|---|---|
-| `infra/stream_up.sh` | Secrets to Secret Manager, code and static inputs to `gs://ftm-aml-2ca76245/stream/`, firewall `tcp:9092` from `10.128.0.0/9` only, VM `ftm-kafka` (e2-standard-2, startup script runs `infra/vm/docker-compose.yml`), single-node Dataproc `ftm-stream` (`--max-idle=30m`), job submit with `--max-failures-per-hour=3`, Kafka package, checkpoints on GCS. `STEP=<name>` runs one step |
-| `infra/vm/docker-compose.yml` | Redpanda (advertised on the VM internal IP, port 9092), Console (127.0.0.1:8080), listener, replay producer; `restart: always` |
-| `infra/replay_bybit.sh` | Paced replay of Bybit day 0 on the VM (`SPEEDUP=60` → about 24 min). `LOCAL=1` for the laptop |
-| `infra/stream_down.sh` | Kills the job, deletes `ftm-stream`, stops `ftm-kafka` |
-
-About $0.20/h for VM + single-node cluster (cost lines in `stream_up.sh`). vCPU quota: ftm-spark 12 + ftm-kafka 2 + ftm-stream 2 = 16. `STREAM_CLUSTER=ftm-spark` submits to the batch cluster.
-
-On Dataproc the job runs with `--out gs://ftm-aml-2ca76245`, so the archive lands in `gs://ftm-aml-2ca76245/bronze/stream_archive/` and alerts in `gs://ftm-aml-2ca76245/gold/alerts/` (memo Section 2 layers). The MongoDB URI comes from secret `ftm-mongodb-uri-writer` (`--mongo-uri-secret`), read with gcloud on the driver.
 
 Results and numbers: `docs/results/w4_streaming.md`.

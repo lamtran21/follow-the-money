@@ -5,8 +5,8 @@
 # its 30 GB disk (about $0.004/h). DELETE_VM=1 deletes the VM and its disk too.
 #   bash infra/stream_down.sh
 set -euo pipefail
-ACCOUNT=llamatrn212@gmail.com
-PROJECT=project-2ca76245-f5c5-4ca6-924
+ACCOUNT=${GCP_ACCOUNT:?set GCP_ACCOUNT in .env}
+PROJECT=${GCP_PROJECT:?set GCP_PROJECT in .env}
 REGION=us-central1
 ZONE=${ZONE:-us-central1-a}
 CLUSTER=${STREAM_CLUSTER:-ftm-stream}

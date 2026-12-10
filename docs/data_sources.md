@@ -18,7 +18,7 @@ Total bronze history: 154.4M transfers and 110.0M contract addresses, 41.7 GB of
 ## Per source: access, rights and hard parts
 
 ### 1-3. Ethereum history in BigQuery
-- **Access.** Public dataset, queried in place by project `project-2ca76245-f5c5-4ca6-924`. All calls go through `src/common/gcp.py`, with a dry run and `maximum_bytes_billed` on every query. One `EXPORT DATA ... FORMAT PARQUET` per month writes bronze to `gs://.../bronze/eth_value_edges/month=YYYY-MM/`.
+- **Access.** Public dataset, queried in place by project `<project>`. All calls go through `src/common/gcp.py`, with a dry run and `maximum_bytes_billed` on every query. One `EXPORT DATA ... FORMAT PARQUET` per month writes bronze to `gs://.../bronze/eth_value_edges/month=YYYY-MM/`.
 - **Rights.** Google Cloud public datasets program. Free to query within the 1 TiB monthly free tier.
 - **Hard parts.**
   - The tables are views. Metadata shows 0 rows and no partitions. Filtering on `block_timestamp` prunes partitions, as dry runs confirm (F1).

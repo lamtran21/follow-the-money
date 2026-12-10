@@ -1,6 +1,6 @@
 """Silver labels: one row per (address, source), effective-dated, with incident IDs.
 
-usage: spark-submit silver_labels.py --base gs://ftm-aml-2ca76245
+usage: spark-submit silver_labels.py --base gs://<bucket>
 
 Inputs (uploaded to bronze/labels/ by infra/dataproc/upload_inputs.sh):
   seeds.csv            November seed list (FBI 51, OFAC 123, ScamSniffer 2,530, Bybit exploiter 1)

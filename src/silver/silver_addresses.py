@@ -1,6 +1,6 @@
 """Silver addresses: one row per address seen in silver/transfers (non-dust rows).
 
-usage: spark-submit silver_addresses.py --base gs://ftm-aml-2ca76245
+usage: spark-submit silver_addresses.py --base gs://<bucket>
 
 Fields (memo Section 4): address, is_contract, out_deg, in_deg, n_receivers, first_seen, last_seen,
 eth_eq_in, eth_eq_out; plus n_senders, contract_created_ts, is_erc20.

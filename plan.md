@@ -202,7 +202,7 @@ The numbers must agree. If they don't, explain the difference (hub-pruning rules
 
 Status key: [x] done · [~] in progress · [ ] not started · [!] blocked
 
-**Accounts / access rule:** every Google Cloud (and future Airflow) call goes through **llamatrn212@gmail.com**, project `project-2ca76245-f5c5-4ca6-924`. ADC on this machine points to a different account, so Python never uses ADC: `src/common/gcp.py` gets an access token from `gcloud auth print-access-token --account=llamatrn212@gmail.com`. Verified with `SELECT session_user()`.
+**Accounts / access rule:** every Google Cloud (and future Airflow) call goes through the project account, project `<project>`. ADC on this machine points to a different account, so Python never uses ADC: `src/common/gcp.py` gets an access token from `gcloud auth print-access-token --account=the project account`. Verified with `SELECT session_user()`.
 
 | Step | Status | Notes |
 |---|---|---|
@@ -221,7 +221,7 @@ Status key: [x] done · [~] in progress · [ ] not started · [!] blocked
 | MongoDB Atlas, Claude MCP, Streamlit | [ ] | Need accounts; after the progress update |
 | Service labels (exchange / bridge / DEX) for terminals | [ ] | Needed to name exits (THORChain etc.) in-pipeline, not from explorers |
 | Daily prices for USD values | [ ] | Fixed $2,500/ETH assumption for now |
-| Airflow DAG for the batch steps (local Docker, llamatrn212 account) | [ ] | Optional; batch steps are already scripted in order |
+| Airflow DAG for the batch steps (local Docker, project account) | [ ] | Optional; batch steps are already scripted in order |
 | Progress-update slides | [x] | `slides/Progress_Update_v4.pptx` (current; plain-language tool names, no footers, inline hyperlinked sources): neutral header titles (Problem → Motivation → Data model and architecture → EDA ×2 → Pipeline status → Validation → Results 1–3 → Next steps); findings stated in the body; architecture diagram from sources to live feed with grain/keys per store. Generator `slides/build/build_deck.js` (`DECK_NAME` env sets the output file); earlier drafts `build_deck_v1.js`–`build_deck_v3.js` |
 
 **BigQuery spend so far:** about 127 GB billed (`data/bq_cost_log.csv`), about 12% of the 1 TiB monthly free tier.

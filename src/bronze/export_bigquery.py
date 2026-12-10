@@ -26,7 +26,7 @@ sys.path.insert(0, str(ROOT / "src"))
 from common import gcp  # noqa: E402
 from google.cloud import bigquery  # noqa: E402
 
-BUCKET = os.environ.get("GCS_BUCKET", "ftm-aml-2ca76245")
+BUCKET = os.environ["GCS_BUCKET"]  # from .env, loaded by common.gcp
 MAX_GB = 100
 MONTHS = {"2025-01": ("2025-01-01", "2025-02-01"),
           "2025-02": ("2025-02-01", "2025-03-01"),

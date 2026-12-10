@@ -1,6 +1,6 @@
 """Gold wallet features: one row per (address, incident_id) reached by a gold_hops run.
 
-usage: spark-submit gold_features.py --base gs://ftm-aml-2ca76245 --run prod [--population q4.sql]
+usage: spark-submit gold_features.py --base gs://<bucket> --run prod [--population q4.sql]
 
 Features (memo Section 4, gold/wallet_features):
   hop_min, first_tainted_ts       from gold/hop_nodes

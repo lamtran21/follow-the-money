@@ -3,7 +3,7 @@
 # usage: bash infra/dataproc/download_gold.sh
 set -euo pipefail
 cd "$(dirname "$0")/../.."
-B=gs://${GCS_BUCKET:-ftm-aml-2ca76245}
+B=gs://${GCS_BUCKET:?set GCS_BUCKET in .env}
 T=data/gold/_dl; rm -rf "$T"; mkdir -p "$T" data/gold/backtest data/gold/metrics
 for p in hop_edges/run=prod hop_nodes/run=prod wallet_features/run=prod watchlist silver_labels \
          hop_nodes/run=backtest_a hop_nodes/run=backtest_b hop_nodes/run=naive_a hop_nodes/run=ask_twice \

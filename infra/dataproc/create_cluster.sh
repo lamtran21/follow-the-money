@@ -4,11 +4,12 @@
 # disks: the first run on 100 GB pd-standard spent most of its time on shuffle and cache disk I/O. Delete it with delete_cluster.sh when jobs finish.
 # usage: bash infra/dataproc/create_cluster.sh
 set -euo pipefail
+set -a; [ -f .env ] && . ./.env; set +a
 CLUSTER=${CLUSTER:-ftm-spark}
 REGION=${REGION:-us-central1}
-B=${GCS_BUCKET:-ftm-aml-2ca76245}
+B=${GCS_BUCKET:?set GCS_BUCKET in .env}
 gcloud dataproc clusters create "$CLUSTER" \
-  --account=llamatrn212@gmail.com --project=project-2ca76245-f5c5-4ca6-924 \
+  --account="$GCP_ACCOUNT" --project="$GCP_PROJECT" \
   --region="$REGION" --image-version=2.2-debian12 \
   --master-machine-type=n2-standard-4 --master-boot-disk-size=50GB --master-boot-disk-type=pd-balanced \
   --num-workers=2 --worker-machine-type=n2-standard-4 --worker-boot-disk-size=120GB --worker-boot-disk-type=pd-balanced \

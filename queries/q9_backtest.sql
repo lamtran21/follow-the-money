@@ -1,5 +1,5 @@
 -- Q9. Backtests A (Bybit) and B (Phemex): does graph expansion find the laundering wallets before the list?
--- Store:    DuckDB over the gold Parquet downloaded to data/gold/ (from gs://ftm-aml-2ca76245/gold/).
+-- Store:    DuckDB over the gold Parquet downloaded to data/gold/ (from gs://<bucket>/gold/).
 -- Run:      duckdb -c ".read queries/q9_backtest.sql"   (from the project root)
 -- Backtest A: seed only the Bybit exploiter 0x47666fab8bd0ac7003bce3f5c3585383f09486e2 from 2025-02-21 14:16:11 UTC
 --           (gold_hops --run backtest_a, hops 1-3, hub > 500 / contracts / other labels terminal).

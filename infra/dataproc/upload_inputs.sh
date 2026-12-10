@@ -3,7 +3,7 @@
 # usage: bash infra/dataproc/upload_inputs.sh
 set -euo pipefail
 cd "$(dirname "$0")/../.."
-B=gs://${GCS_BUCKET:-ftm-aml-2ca76245}
+B=gs://${GCS_BUCKET:?set GCS_BUCKET in .env}
 gcloud storage cp data/seeds/seeds.csv data/labels/labels_all.csv data/labels/exits.csv "$B/bronze/labels/"
 gcloud storage cp data/seeds/incidents/phemex.csv data/seeds/incidents/infini.csv "$B/bronze/labels/incidents/"
 gcloud storage cp data/labels/prices_daily.csv "$B/bronze/prices/prices_daily.csv"

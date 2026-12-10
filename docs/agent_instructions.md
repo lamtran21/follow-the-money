@@ -19,7 +19,7 @@ This project was built with Claude Code agents working in parallel. This file is
 
 1. **Stay in your files.** Write only to the paths your role owns. Read anything. Put results and numbers in `docs/results/<your file>.md`. The lead agent merges them into `findings.md`.
 2. **No git.** Do not commit, branch or push. The lead agent commits.
-3. **Money.** Only W1 and W2 may run billed Google Cloud work. All Google Cloud calls go through `src/common/gcp.py` (account llamatrn212@gmail.com, project `project-2ca76245-f5c5-4ca6-924`). Dry-run every BigQuery query and set `maximum_bytes_billed`. Log every query in `data/bq_cost_log.csv`. Any Dataproc cluster is created with `--max-idle=30m` and deleted when its jobs finish. No other agent creates VMs, clusters or paid services. They write the scripts and test locally in Docker.
+3. **Money.** Only W1 and W2 may run billed Google Cloud work. All Google Cloud calls go through `src/common/gcp.py` (account and project from `.env`). Dry-run every BigQuery query and set `maximum_bytes_billed`. Log every query in `data/bq_cost_log.csv`. Any Dataproc cluster is created with `--max-idle=30m` and deleted when its jobs finish. No other agent creates VMs, clusters or paid services. They write the scripts and test locally in Docker.
 4. **Secrets.** Read keys from `.env`. Never print them, never write them into code or docs.
 5. **No invented data.** Every address, number and label comes from a query, a file or a cited source. Every new seed address passes an on-chain check.
 6. **Check numbers.** Each query file has a header: the question, the store, how the result is checked, cost or runtime. Save the result under `queries/results/`.

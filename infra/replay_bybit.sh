@@ -38,7 +38,7 @@ ARGS="--start $START --end $END --speedup $SPEEDUP --rebase-to-now --report-ever
 if [ "${LOCAL:-0}" = 1 ]; then
   python src/streaming/replay_producer.py data/parquet/edges_raw.parquet --bootstrap localhost:19092 $ARGS
 else
-  gcloud --account=llamatrn212@gmail.com --project=project-2ca76245-f5c5-4ca6-924 \
+  gcloud --account="$GCP_ACCOUNT" --project="$GCP_PROJECT" \
     compute ssh ftm-kafka --zone "${ZONE:-us-central1-a}" --tunnel-through-iap --command \
     "cd /opt/ftm && sudo docker compose -f infra/vm/docker-compose.yml --env-file .env --profile replay run --rm replay /data/edges_bybit.parquet $ARGS"
 fi

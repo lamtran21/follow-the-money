@@ -12,7 +12,7 @@ Start a new Claude Code session in this folder and say: "Read docs/RESUME.md and
 | Streaming (W4) | Tested locally on real mainnet (25 min, 38,941 edges). Stream ask-it-twice 15,036 = 15,036 = 15,036. Cloud scripts written, not run | `docs/results/w4_streaming.md` |
 | Serve (W5) | Loaded to **Atlas M0** (15 MB). Search indexes ready. `$graphLookup` 7,161 on Atlas. Streamlit runs locally | `docs/results/w5_serve.md` |
 | Story (W7) | 16-slide deck, architecture diagram, data sources, data model, README, recording script | `docs/results/w7_story.md` |
-| Bronze (W1) | 154.4M transfers on `gs://ftm-aml-2ca76245/bronze/` (41.7 GB) | `docs/results/w1_batch.md` |
+| Bronze (W1) | 154.4M transfers on `gs://<bucket>/bronze/` (41.7 GB) | `docs/results/w1_batch.md` |
 
 ## Not done, in order
 
@@ -34,7 +34,7 @@ Start a new Claude Code session in this folder and say: "Read docs/RESUME.md and
 ## Money
 
 - Dataproc `ftm-spark`: auto-deletes after 30 idle minutes and at a hard deadline of 2026-12-08 23:50 UTC. Check with `gcloud dataproc clusters list --region us-central1`.
-- GCS bucket `gs://ftm-aml-2ca76245`: 23.6 GB, about $0.50/month. Keep until grading.
+- GCS bucket `gs://<bucket>`: 23.6 GB, about $0.50/month. Keep until grading.
 - Nothing else in Google Cloud is running.
 
 ## Secrets

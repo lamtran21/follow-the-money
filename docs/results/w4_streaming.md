@@ -141,11 +141,11 @@ The replay arrived as one micro-batch, so watermark eviction was exercised only 
 |---|---|
 | `infra/vm/docker-compose.yml` | Redpanda (internal `redpanda:29092`, VPC listener `0.0.0.0:9092` advertised on `${INTERNAL_IP}:9092`), Console on 127.0.0.1:8080, listener, topics init, replay producer (profile `replay`). `restart: always` on broker, console, listener. The one-shot replay uses `on-failure` so a finished replay does not restart |
 | `infra/vm/Dockerfile` | Python 3.11 image with the listener and producer. Built and smoke-tested locally (both scripts start; image removed after) |
-| `infra/stream_up.sh` | Secret Manager (`ftm-eth-ws-url`, `ftm-eth-http-url`, `ftm-mongodb-uri-writer`), upload to `gs://ftm-aml-2ca76245/stream/`, firewall `ftm-kafka-internal` tcp:9092 from 10.128.0.0/9 and IAP SSH, VM `ftm-kafka` e2-standard-2 us-central1-a with startup script, Dataproc `ftm-stream` single-node n2-standard-2 image 2.2 `--max-idle=30m --max-age=96h` with pymongo, job submit `--max-failures-per-hour=3`, `spark.jars.packages=spark-sql-kafka-0-10_2.12:3.5.1`, `--out gs://ftm-aml-2ca76245`, checkpoints `gs://ftm-aml-2ca76245/checkpoints/stream_v1` |
+| `infra/stream_up.sh` | Secret Manager (`ftm-eth-ws-url`, `ftm-eth-http-url`, `ftm-mongodb-uri-writer`), upload to `gs://<bucket>/stream/`, firewall `ftm-kafka-internal` tcp:9092 from 10.128.0.0/9 and IAP SSH, VM `ftm-kafka` e2-standard-2 us-central1-a with startup script, Dataproc `ftm-stream` single-node n2-standard-2 image 2.2 `--max-idle=30m --max-age=96h` with pymongo, job submit `--max-failures-per-hour=3`, `spark.jars.packages=spark-sql-kafka-0-10_2.12:3.5.1`, `--out gs://<bucket>`, checkpoints `gs://<bucket>/checkpoints/stream_v1` |
 | `infra/stream_down.sh` | Kills active jobs, deletes `ftm-stream`, stops `ftm-kafka` (`DELETE_VM=1` deletes it) |
 | `infra/replay_bybit.sh` | Paced replay of 2025-02-21 at 60× (about 24 min) with `--rebase-to-now` on the VM over IAP. `RESET=1` first deletes earlier W4 replay alerts so the demo shows them arriving. `LOCAL=1` targets the laptop |
 
-All use account llamatrn212@gmail.com and project `project-2ca76245-f5c5-4ca6-924`. `bash -n` passes on all three scripts, and `docker compose config` passes on the VM compose file.
+All read the account and project from `.env`. `bash -n` passes on all three scripts, and `docker compose config` passes on the VM compose file.
 
 Cost estimate per hour (in `stream_up.sh`): VM $0.067 + disk $0.004 + Dataproc single node $0.097 + Dataproc fee $0.020 + disk $0.006 + GCS < $0.01 = about $0.20/h, $4.80/day. Reusing `ftm-spark` (`STREAM_CLUSTER=ftm-spark`) leaves about $0.07/h. vCPU: ftm-spark 12 + ftm-kafka 2 + ftm-stream 2 = 16 of 16.
 

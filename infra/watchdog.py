@@ -14,7 +14,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 STATE = ROOT / "infra" / ".watchdog_state.json"
-PROJECT, REGION = "project-2ca76245-f5c5-4ca6-924", "us-central1"
+PROJECT, REGION = os.environ.get("GCP_PROJECT", ""), os.environ.get("GCP_REGION", "us-central1")
 WATCH = ["docs/results", "src/silver", "src/gold", "src/ai", "infra/dataproc", "data/gold", "queries/results"]
 now = time.time()
 

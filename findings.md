@@ -14,7 +14,7 @@ Running notes from building and exploring the pipeline. Newest entries at the bo
   | transactions | from, to, value, receipt_status, ts | 3.1 |
   
   So one full pass over the window's value flows costs about 30 GB, about 3% of the 1 TiB/month free tier. Avoiding `transaction_hash` on traces saves about 10 GB per pass.
-- **F3.** Application Default Credentials on the dev machine belong to a different Google account than the project account. The pipeline gets explicit tokens for llamatrn212@gmail.com instead of using ADC.
+- **F3.** Application Default Credentials on the dev machine belong to a different Google account than the project account. The pipeline gets explicit tokens for the project account instead of using ADC.
 
 ## Labels
 

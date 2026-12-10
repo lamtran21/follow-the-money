@@ -2,7 +2,7 @@
 
 Question: how many distinct non-seed wallets sit within 2 hops of the Bybit seeds, Feb 21 - Mar 10 2025,
           time-respecting, with hubs (> 500 distinct receivers) and contracts kept terminal?
-Store:    Spark SQL on Dataproc over gs://ftm-aml-2ca76245/silver/transfers (bronze re-extracted from
+Store:    Spark SQL on Dataproc over gs://<bucket>/silver/transfers (bronze re-extracted from
           BigQuery in December), bronze/contracts and silver/labels.
 Method:   staged SQL joins written independently of src/gold/gold_hops.py (DataFrame frontier loop):
           hop1 = edges out of seeds; hop1 nodes = receivers that are not seeds with their first inflow;
@@ -12,7 +12,7 @@ Method:   staged SQL joins written independently of src/gold/gold_hops.py (DataF
 Check:    must equal 7,161 (2,372 at hop 1 / 4,789 at hop 2), F10 (BigQuery staged SQL and DuckDB
           recursive walk). Also compared with gold_hops --run ask_twice.
 Cost:     Dataproc runtime in docs/results/w1_batch.md; result in queries/results/Q3.csv.
-usage:    spark-submit q3_hop_expansion.py --base gs://ftm-aml-2ca76245 [--hops 3]
+usage:    spark-submit q3_hop_expansion.py --base gs://<bucket> [--hops 3]
 """
 import argparse
 import sys

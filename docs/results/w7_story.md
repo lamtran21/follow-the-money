@@ -63,4 +63,4 @@ Charts that need these values show a dashed red "pending" box until all their ke
 ## For the lead
 
 - `infra/replay_bybit.sh`, `infra/run_all.sh`, `infra/down.sh`, `.env.example` and the `src/silver`, `src/gold` job names are cited in the README and recording script as the memo plans them. Confirm the names once W1 and W4 land.
-- The bucket name `ftm-aml-2ca76245` comes from `data/bronze_export_stats.csv`.
+- The bucket name `<bucket>` comes from `data/bronze_export_stats.csv`.

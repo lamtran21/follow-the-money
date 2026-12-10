@@ -1,6 +1,6 @@
 """Gold hops: iterative, time-respecting frontier expansion per incident (hops 1..H).
 
-usage: spark-submit gold_hops.py --base gs://ftm-aml-2ca76245 --run prod [--data-end 2025-02-01] [--tag jan]
+usage: spark-submit gold_hops.py --base gs://<bucket> --run prod [--data-end 2025-02-01] [--tag jan]
 
 Algorithm (memo Section 3, step 3). One pass over silver/transfers per hop:
   frontier(address, incident_id, arrive_ts) is joined (broadcast) to transfers on from = address
