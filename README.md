@@ -173,7 +173,7 @@ queries/             Q1-Q10 and results/
 skills/              skills.md, aml-alert-triage/, ask-it-twice/, mcp/
 docs/                architecture, data_sources, data_model, ai_validation, recording_script, agent_instructions, results/
 figures/  slides/    charts, deck generator (slides/build/build_lean.js) and the deck
-findings.md  plan.md
+findings.md          every number with its source
 ```
 
 ## How the agents were controlled
