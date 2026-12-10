@@ -2,7 +2,7 @@
 
     streamlit run src/serve/app/app.py          (from the project root)
 
-Pages: Live feed, Incident replay, Graph, Ask the analyst, Validation.
+Pages: Live feed, Incident replay, Graph, Ask the analyst.
 Reads MongoDB (MONGODB_URI_READER, falls back to the local ftm-atlas container), Neo4j (NEO4J_* if
 reachable, else the Parquet subgraph) and the EDA / query-result files in the repo.
 """
@@ -13,6 +13,7 @@ import os
 import sys
 from pathlib import Path
 
+import numpy as np
 import pandas as pd
 import plotly.express as px
 import plotly.graph_objects as go
@@ -69,129 +70,199 @@ def source_note(text: str) -> None:
 
 
 # ================================================================ Live feed
+LIVE_CSS = """<style>
+  .live-bar {display:flex; align-items:center; gap:1.1rem; padding:0.55rem 0.9rem; border:1px solid #e6e6e6;
+             border-radius:6px; background:#fff; font-size:0.98rem; color:#191919; margin-bottom:0.6rem;}
+  .live-dot {width:11px; height:11px; border-radius:50%; background:#d93025; display:inline-block;
+             animation:pulse 1.4s infinite;}
+  .live-tag {font-weight:700; color:#d93025; letter-spacing:0.08em;}
+  .live-off .live-dot {background:#999; animation:none;} .live-off .live-tag {color:#999;}
+  .live-mono {font-family:ui-monospace,Consolas,monospace;}
+  .live-mute {color:#666;}
+  @keyframes pulse {0% {box-shadow:0 0 0 0 rgba(217,48,37,.6);} 70% {box-shadow:0 0 0 9px rgba(217,48,37,0);}
+                    100% {box-shadow:0 0 0 0 rgba(217,48,37,0);}}
+</style>"""
+
+
 def page_live() -> None:
-    header("Monitor", "Live alert feed")
+    header("Monitor", "Live alert feed: Ethereum mainnet")
     db = D.mongo_db()
     if db is None:
         st.warning("MongoDB is not reachable. Set MONGODB_URI_READER or start the ftm-atlas container.")
         return
-    c1, c2, c3, c4 = st.columns([1.2, 1.4, 1.2, 1])
-    sources = sorted(x for x in db.alerts.distinct("source") if x)
-    src_sel = c1.multiselect("Source", sources, default=sources)
+    st.markdown(LIVE_CSS, unsafe_allow_html=True)
+
+    # Heartbeat: redraws every second so the audience sees blocks arrive (one every ~12 s).
+    @st.fragment(run_every=1.0)
+    def heartbeat() -> None:
+        now = dt.datetime.now(dt.timezone.utc)
+        s = D.listener_status()
+        b = (s or {}).get("block")
+        age = now.timestamp() - s["log_mtime"] if s else 1e9
+        on = b is not None and age < 60
+        txt = (f'block <b class="live-mono">#{b["number"]:,}</b> · {b["txs"]:,} txs · '
+               f'{b["eth"] + b["token"]:,} transfers sent to Kafka · node lag {b["lag_s"]:.1f} s') if b else "no blocks yet"
+        ago = f"last block {age:.0f} s ago" if s else ""
+        st.markdown(f'<div class="live-bar {"" if on else "live-off"}"><span class="live-dot"></span>'
+                    f'<span class="live-tag">{"LIVE" if on else "OFFLINE"}</span>'
+                    f'<span class="live-mono">{now:%H:%M:%S} UTC</span><span>{txt}</span>'
+                    f'<span class="live-mute">{ago}</span></div>', unsafe_allow_html=True)
+
+    heartbeat()
+
+    c1, c2, c4 = st.columns([1.2, 2.2, 1])
+    windows = {"Last 10 minutes": 10, "Last hour": 60, "Last 24 hours": 1440}
+    win_sel = c1.selectbox("Window", list(windows), index=0)
     types = ["LIST_HIT", "GRAPH_HIT", "PASS_THROUGH"]
     type_sel = c2.multiselect("Alert type", types, default=types)
-    incl_test = c3.toggle("Include W5 test alerts", value=False,
-                          help="Batch-replay alerts loaded by src/serve/backfill_alerts.py (loaded_by = w5_batch_replay)")
-    refresh = c4.selectbox("Refresh", ["5s", "10s", "30s", "off"], index=1)
-
-    match: dict = {"alert_type": {"$in": type_sel or types}}
-    if src_sel:
-        match["source"] = {"$in": src_sel}
-    if not incl_test:
-        match["loaded_by"] = {"$exists": False}
+    refresh = c4.selectbox("Refresh", ["2s", "5s", "10s", "off"], index=0)
+    base: dict = {"alert_type": {"$in": type_sel or types}, "source": "live", "loaded_by": {"$exists": False}}
 
     @st.fragment(run_every=None if refresh == "off" else refresh)
     def feed() -> None:
-        df = D.alerts_df(db, match)
         now = dt.datetime.now(dt.timezone.utc)
-        if df.empty:
-            st.info("No alerts match the filters yet. The streaming job (W4) writes to aml.alerts; "
-                    "toggle 'Include W5 test alerts' to see the batch replay of Bybit day 0-1.")
-            return
-        last_hour = int((df.written_at >= now - dt.timedelta(hours=1)).sum()) if "written_at" in df else 0
-        live = df[df.source == "live"] if "source" in df else df.iloc[0:0]
-        lat = live.latency_s.dropna() if "latency_s" in live else pd.Series(dtype=float)
+        mins = windows[win_sel]
+        since = now - dt.timedelta(minutes=mins)
+        df = D.alerts_df(db, dict(base, written_at={"$gte": since}))
+        sb = D.spark_batches(db, since)
         i2w = df.ingest_to_write_s.dropna() if "ingest_to_write_s" in df else pd.Series(dtype=float)
-        m = st.columns(6)
-        m[0].metric("Alerts", f"{len(df):,}")
-        m[1].metric("Written last hour", f"{last_hour:,}")
-        m[2].metric("Wallets alerted", f"{df.address.nunique():,}")
-        m[3].metric("Latency p50 (live)", f"{lat.quantile(.5):.2f} s" if len(lat) else "n/a",
-                    help="written_at minus event_time, live source only (replays carry historical event times)")
-        m[4].metric("Latency p95 (live)", f"{lat.quantile(.95):.2f} s" if len(lat) else "n/a")
-        m[5].metric("Ingest to write p50 / p95", f"{i2w.quantile(.5):.2f} / {i2w.quantile(.95):.2f} s" if len(i2w) else "n/a",
-                    help="written_at minus Kafka ingest time, all sources")
+        m = st.columns(5)
+        m[0].metric("Transfers scored", f"{int(sb.n_edges.sum()):,}", help="aml.stream_metrics, live micro-batches")
+        m[1].metric("Micro-batches", f"{len(sb):,}")
+        m[2].metric("Alerts", f"{len(df):,}")
+        m[3].metric("Wallets alerted", f"{(df.address.nunique() if len(df) else 0):,}")
+        m[4].metric("Kafka to alert p50/p95", f"{i2w.quantile(.5):.1f} / {i2w.quantile(.95):.1f} s" if len(i2w) else "n/a",
+                    help="written_at minus Kafka ingest time")
 
-        left, right = st.columns([2.2, 1])
-        with left:
-            win = list(db.alerts.aggregate([{"$match": match}] + D.q6_pipeline()[1:]))
-            w = pd.DataFrame(win)
-            if not w.empty:
-                fig = px.bar(w, x="window_start", y="alerts", color="alert_type", color_discrete_map=TYPE_COLORS,
-                             labels={"window_start": "event time (5-min window, UTC)", "alerts": "alerts"},
-                             hover_data={"rolling_1h": True, "distinct_wallets": True})
-                st.markdown("**Alerts per 5-minute window, by type**")
-                st.plotly_chart(style(fig, 320), width="stretch", key="win")
-                source_note("MQL Q6 pipeline ($dateTrunc, $setWindowFields) over aml.alerts")
-        with right:
-            bt = df.groupby("alert_type").size().reindex(types).dropna().reset_index(name="alerts")
-            fig = px.bar(bt, y="alert_type", x="alerts", orientation="h", color="alert_type",
-                         color_discrete_map=TYPE_COLORS, text="alerts", labels={"alert_type": ""})
-            fig.update_traces(textposition="outside", cliponaxis=False)
-            fig.update_layout(showlegend=False)
-            st.markdown("**By type**")
-            st.plotly_chart(style(fig, 320), width="stretch", key="bytype")
+        # One figure, two panels on a shared time axis: transfers scored (top), alerts by type (bottom).
+        from plotly.subplots import make_subplots
+
+        freq = "1min" if mins <= 60 else "15min"
+        label = "minute" if freq == "1min" else "15 minutes"
+        idx = pd.date_range(pd.Timestamp(since).floor(freq), pd.Timestamp(now).floor(freq), freq=freq)
+        tr = (sb.set_index("written_at").n_edges.resample(freq).sum() if len(sb) else pd.Series(dtype=float))
+        tr = tr.reindex(idx, fill_value=0)
+        fig = make_subplots(rows=2, cols=1, shared_xaxes=True, vertical_spacing=0.08, row_heights=[0.45, 0.55],
+                            subplot_titles=(f"Transfers scored per {label}", f"Alerts per {label}, by type"))
+        fig.add_scatter(x=idx, y=tr.values, name="transfers scored", mode="lines+markers", showlegend=False,
+                        line=dict(color="#5b6b80", width=2.5), marker=dict(size=6),
+                        fill="tozeroy", fillcolor="rgba(91,107,128,0.08)",
+                        hovertemplate="%{x|%H:%M}<br>%{y:,} transfers<extra></extra>", row=1, col=1)
+        for t in types:
+            a = df[df.alert_type == t] if len(df) else df
+            n = (a.set_index("written_at").resample(freq).size() if len(a) else pd.Series(dtype=float)).reindex(idx, fill_value=0)
+            fig.add_bar(x=idx, y=n.values, name=t, marker_color=TYPE_COLORS[t],
+                        hovertemplate="%{x|%H:%M}<br>%{y} alerts<extra>" + t + "</extra>", row=2, col=1)
+        fig.update_layout(barmode="stack")
+        fig.update_xaxes(range=[since, now + dt.timedelta(seconds=30)])
+        fig.update_yaxes(rangemode="tozero")
+        fig.update_yaxes(tickformat="d", row=2, col=1)
+        fig.update_annotations(font=dict(size=13, color=INK2), x=0, xanchor="left")
+        style(fig, 420).update_layout(legend=dict(orientation="h", y=-0.14, x=0), margin=dict(t=30, b=40))
+        st.plotly_chart(fig, width="stretch", key="livechart")
+        source_note("aml.stream_metrics (Spark micro-batches) and aml.alerts, both written by the Spark Structured Streaming job")
 
         st.markdown("**Latest alerts**")
-        cols = [c for c in ["written_at", "event_time", "alert_type", "source", "address", "counterparty",
-                            "amount", "asset_symbol", "watchlist.risk_score", "watchlist.hop", "latency_s",
-                            "tx_hash"] if c in df]
-        st.dataframe(df[cols].head(200), hide_index=True, width="stretch",
-                     column_config={"watchlist.risk_score": st.column_config.ProgressColumn(
-                         "risk", min_value=0, max_value=1, format="%.3f"),
-                         "amount": st.column_config.NumberColumn(format="%.4f")})
-        st.caption(f"Updated {now:%H:%M:%S} UTC")
+        if df.empty:
+            st.info(f"No alerts in the {win_sel.lower()}. Alerts fire when a watchlist wallet moves money.")
+        else:
+            cols = [c for c in ["written_at", "alert_type", "address", "counterparty", "amount", "asset_symbol",
+                                "watchlist.risk_score", "watchlist.hop", "ingest_to_write_s", "tx_hash"] if c in df]
+            st.dataframe(df[cols].head(200), hide_index=True, width="stretch",
+                         column_config={"watchlist.risk_score": st.column_config.ProgressColumn(
+                             "risk", min_value=0, max_value=1, format="%.3f"),
+                             "amount": st.column_config.NumberColumn(format="%.4f"),
+                             "ingest_to_write_s": st.column_config.NumberColumn("Kafka to alert (s)", format="%.1f")})
 
     feed()
 
 
-# ================================================================ Incident replay
-def page_replay() -> None:
-    fa = D.csv("fanout_first_arrival.csv")
-    ms = D.csv("fanout_milestones.csv")
-    header("Case study: Bybit, 21 Feb 2025", "Bybit funds reached 79 wallets in 24 hours and 5,266 in 7 days",
-           "The exploiter moved 503k ETH-eq to 42 FBI-listed wallets on day 0. Those wallets then released "
-           "funds for 11 days. The watchlist has to refresh during an incident.")
-    if fa.empty:
-        st.warning("data/eda/fanout_first_arrival.csv not found.")
-        return
-    fa["hours"] = fa.hours_since_hack
-    max_h = float(fa.hours.max())
-    h = st.slider("Hours since the exploit (14:16 UTC, 21 Feb 2025)", 0.0, float(round(max_h + 1)), 72.0, 1.0)
-    reached = fa[fa.hours <= h]
-    m = st.columns(4)
-    m[0].metric("Wallets reached", f"{len(reached):,}", f"of {len(fa):,}")
-    m[1].metric("Hop 1", f"{(reached.hop == 1).sum():,}")
-    m[2].metric("Hop 2", f"{(reached.hop == 2).sum():,}")
-    m[3].metric("Share reached", f"{len(reached) / len(fa):.0%}")
+REPLAY_T0 = dt.datetime(2025, 2, 21, 14, 16, tzinfo=dt.timezone.utc)
 
-    curve = fa.sort_values("hours").copy()
-    curve["cum"] = curve.groupby("hop").cumcount() + 1
-    fig = go.Figure()
-    for hop in (1, 2):
-        c = curve[curve.hop == hop]
-        fig.add_scatter(x=c.hours / 24, y=c.cum, mode="lines", name=f"hop {hop}", line=dict(width=2, color=HOP_COLORS[hop]),
-                        hovertemplate="day %{x:.1f}<br>%{y:,} wallets<extra>hop " + str(hop) + "</extra>")
-    fig.add_vline(x=h / 24, line=dict(color=INK2, width=1, dash="dot"))
-    fig.update_layout(xaxis_title="days since exploit", yaxis_title="wallets reached (cumulative)")
-    c1, c2 = st.columns([2, 1])
-    with c1:
-        st.markdown("**Cumulative wallets reached, by hop**")
-        st.plotly_chart(style(fig, 360), width="stretch")
-        source_note("data/eda/fanout_first_arrival.csv (first time-respecting arrival per wallet)")
-    with c2:
-        st.markdown("**Milestones**")
-        if not ms.empty:
-            t = ms.assign(**{"within": ms.within_hours.map(lambda x: f"{x} h" if x < 48 else f"{x / 24:.0f} d")})
-            st.dataframe(t[["within", "wallets_reached"]], hide_index=True, width="stretch")
-    daily = D.hourly_fanout()
-    daily["hop"] = daily.hop.astype(int)
-    fig2 = px.bar(daily, x="day", y="transfers", color=daily.hop.map(lambda x: f"hop {x}"),
-                  color_discrete_map={"hop 1": HOP_COLORS[1], "hop 2": HOP_COLORS[2]},
-                  labels={"day": "", "transfers": "transfers per day", "color": ""})
-    st.markdown("**Kept Bybit-lineage transfers per day**")
-    st.plotly_chart(style(fig2, 300), width="stretch")
-    source_note("data/parquet/subgraph_edges.parquet (bybit_lineage = true, 12,394 edges)")
+
+@st.cache_data(ttl=900, show_spinner="Loading the Bybit replay alerts…")
+def replay_alerts() -> pd.DataFrame:
+    """Alerts the Spark stream wrote while replaying the Bybit week (event time in Feb 2025)."""
+    db = D.mongo_db()
+    if db is None:
+        return pd.DataFrame()
+    df = D.alerts_df(db, {"source": "replay", "event_time": {"$lt": dt.datetime(2025, 4, 1, tzinfo=dt.timezone.utc)}},
+                     limit=60000)
+    if not df.empty:
+        df["h"] = (df.event_time - pd.Timestamp(REPLAY_T0)).dt.total_seconds() / 3600
+        df = df.sort_values("h").reset_index(drop=True)
+    return df
+
+
+def page_replay() -> None:
+    header("Case study: Bybit, 21 Feb 2025", "Incident replay: what the pipeline would have caught")
+    al = replay_alerts()
+    fa = D.csv("fanout_first_arrival.csv")
+    if al.empty or fa.empty:
+        st.warning("Replay alerts (aml.alerts, source = replay) or data/eda/fanout_first_arrival.csv not found.")
+        return
+    first_alert = al.groupby("address").h.min()
+    fa = fa.assign(h=fa.hours_since_hack, caught_h=fa.address.map(first_alert))
+    end_h = float(np.ceil(al.h.max() + 2))
+    total_reached = int((fa.h <= end_h).sum())
+    total_caught = int((fa.caught_h <= end_h).sum())
+    st.markdown(f'<div class="takeaway">The same Spark job replayed the 7 days after the theft against the graph watchlist. '
+                f'It alerted on {total_caught:,} of the {total_reached:,} wallets the funds reached. The watchlist here is the '
+                f'full incident graph; slide 10 shows the day-0 list.</div>',
+                unsafe_allow_html=True)
+
+    ctl = st.columns([1, 1.4, 3])
+    play = ctl[0].toggle("Play", value=True, key="replay_play")
+    speed = ctl[1].selectbox("Speed", [2, 4, 8], index=1, key="replay_speed",
+                             format_func=lambda x: f"{x} hours per second")
+    if "replay_h" not in st.session_state:
+        st.session_state.replay_h = 0.0
+    al["win_h"] = (al.h // 6) * 6
+    per_win = al.groupby(["win_h", "alert_type"]).size().reset_index(name="alerts")
+    types = ["LIST_HIT", "GRAPH_HIT", "PASS_THROUGH"]
+
+    # Plays the incident forward on its own: the clock advances `speed` hours each second and loops.
+    @st.fragment(run_every=1.0 if play else None)
+    def clock() -> None:
+        if play:
+            h = st.session_state.replay_h + speed
+            st.session_state.replay_h = h = 0.0 if h > end_h else h
+        else:
+            h = st.slider("Hours since the exploit (14:16 UTC, 21 Feb 2025)", 0.0, end_h,
+                          float(st.session_state.replay_h), 1.0)
+            st.session_state.replay_h = h
+        st.markdown(f"### {REPLAY_T0 + dt.timedelta(hours=h):%a %d %b, %H:%M} UTC  ·  day {h / 24:.1f} since the theft")
+        now = al[al.h <= h]
+        reached = int((fa.h <= h).sum())
+        caught = int((fa.caught_h <= h).sum())
+        m = st.columns(5)
+        m[0].metric("Alerts", f"{len(now):,}")
+        m[1].metric("Wallets alerted", f"{now.address.nunique():,}")
+        m[2].metric("Wallets reached by funds", f"{reached:,}")
+        m[3].metric("Reached wallets caught", f"{caught:,}")
+        m[4].metric("Catch rate", f"{caught / reached:.0%}" if reached else "n/a")
+
+        w = per_win[per_win.win_h + 6 <= h + 6]
+        w = w[w.win_h <= h]
+        fig = px.bar(w, x=w.win_h / 24, y="alerts", color="alert_type", color_discrete_map=TYPE_COLORS,
+                     category_orders={"alert_type": types},
+                     labels={"x": "days since exploit (6-hour windows)", "alerts": "alerts", "alert_type": ""})
+        fig.update_traces(width=0.24)
+        fig.update_layout(xaxis_range=[0, end_h / 24], yaxis_range=[0, per_win.groupby("win_h").alerts.sum().max() * 1.1])
+        st.markdown("**Alerts per 6-hour window, by type**")
+        st.plotly_chart(style(fig, 340), width="stretch", key="rwin")
+        st.markdown("**Latest alerts**")
+        cols = [c for c in ["event_time", "alert_type", "address", "counterparty", "amount", "asset_symbol",
+                            "watchlist.risk_score", "watchlist.hop", "tx_hash"] if c in now]
+        st.dataframe(now[cols].iloc[::-1].head(12), hide_index=True, width="stretch",
+                     column_config={"watchlist.risk_score": st.column_config.ProgressColumn(
+                         "risk", min_value=0, max_value=1, format="%.3f"),
+                         "amount": st.column_config.NumberColumn(format="%.4f")})
+
+    clock()
+    source_note("aml.alerts (source = replay): Bybit-week transfers pushed through Redpanda and the Spark scoring job. "
+                "Reached: data/eda/fanout_first_arrival.csv. Scored against the final graph watchlist; "
+                "slide 10 shows the day-0 list.")
 
 
 # ================================================================ Graph
@@ -239,10 +310,11 @@ def page_graph() -> None:
         src = "data/eda/top_conduits.csv"
     left, right = st.columns([1, 1.5])
     with left:
-        st.markdown("**Top conduits**")
+        st.markdown("**Top conduits** · click a row to see its paths")
         show = [c for c in ["address", "hop", "risk_score", "eth_eq_in", "eth_eq_out", "receivers", "dwell_min",
                             "behaviour", "out_degree"] if c in cons]
-        st.dataframe(cons[show], hide_index=True, width="stretch", height=520,
+        sel = st.dataframe(cons[show], hide_index=True, width="stretch", height=520, key="conduits",
+                     on_select="rerun", selection_mode="single-row",
                      column_config={"risk_score": st.column_config.ProgressColumn("risk", min_value=0, max_value=1, format="%.4f"),
                                     "eth_eq_in": st.column_config.NumberColumn("ETH-eq in", format="%.1f"),
                                     "eth_eq_out": st.column_config.NumberColumn("ETH-eq out", format="%.1f"),
@@ -251,7 +323,11 @@ def page_graph() -> None:
     with right:
         opts = list(cons.address)
         default = "0x36ed3c0213565530c35115d93a80f9c04d94e4cb"
-        custom = st.text_input("Wallet address", value=opts[0] if opts else default).strip().lower()
+        rows = sel.selection.rows if sel is not None else []
+        picked = opts[rows[0]] if rows else (opts[0] if opts else default)
+        typed = st.text_input("Wallet address (or paste any address)", value="", placeholder=picked).strip().lower()
+        custom = typed or picked
+        st.markdown(f"Showing paths from the Bybit seeds to `{custom}`")
         edges = D.neo4j_paths(custom)
         origin = "Neo4j (ftm-neo4j / Aura)"
         if edges is None or edges.empty:
@@ -283,6 +359,12 @@ def page_graph() -> None:
 
 
 # ================================================================ Ask the analyst
+ASK_EXAMPLES = ["Why was 0x36ed3c0213565530c35115d93a80f9c04d94e4cb flagged?",
+                "How many wallets have risk_score >= 0.9?",
+                "Which hop-1 wallets sent funds to the THORChain router?"]
+RECORDED = D.ROOT / "src" / "ai" / "out" / "demo_answers.json"
+
+
 def page_ask() -> None:
     header("AI analyst", "Ask the analyst",
            "A local model answers from stored facts through read-only MongoDB MCP tools. Each answer lists "
@@ -295,38 +377,65 @@ def page_ask() -> None:
         return
     if "chat" not in st.session_state:
         st.session_state.chat = []
+    recorded = D.read_json(RECORDED) if RECORDED.exists() else {}
+    recorded = recorded if isinstance(recorded, dict) else {}
+    use_rec = st.toggle("Examples: show the recorded run (the model runs on CPU, about 40 s per answer)",
+                        value=bool(recorded), disabled=not recorded,
+                        help=f"Saved from real runs of the same agent: {RECORDED.relative_to(D.ROOT)}. "
+                             "Typed questions always run live.")
     ex = st.columns(3)
-    examples = ["Why was 0x36ed3c0213565530c35115d93a80f9c04d94e4cb flagged?",
-                "How many wallets have risk_score >= 0.9?",
-                "Which hop-1 wallets sent funds to the THORChain router?"]
     picked = None
-    for i, q in enumerate(examples):
+    for i, q in enumerate(ASK_EXAMPLES):
         if ex[i].button(q, key=f"ex{i}", width="stretch"):
             picked = q
+
+    def show(turn: dict) -> None:
+        st.markdown(turn["content"])
+        tcs = turn.get("tool_calls") or []
+        meta = " · ".join(x for x in [f"{len(tcs)} tool calls", turn.get("model", ""),
+                                      f"{turn['seconds']:.0f} s" if turn.get("seconds") else "",
+                                      turn.get("tag", "")] if x)
+        with st.expander(meta):
+            for tc in tcs:
+                st.json(tc, expanded=False)
+
     for turn in st.session_state.chat:
         with st.chat_message(turn["role"]):
-            st.markdown(turn["content"])
-            if turn.get("tool_calls"):
-                with st.expander(f"{len(turn['tool_calls'])} tool calls · {turn.get('model', '')}"):
-                    for tc in turn["tool_calls"]:
-                        st.json(tc, expanded=False)
-    q = st.chat_input("Ask about a wallet, an alert or the Bybit case") or picked
-    if q:
-        st.session_state.chat.append({"role": "user", "content": q})
-        with st.chat_message("user"):
-            st.markdown(q)
-        with st.chat_message("assistant"), st.spinner("Querying MongoDB through MCP…"):
-            try:
-                r = ask(q)
-            except Exception as e:  # noqa: BLE001
-                r = {"answer": f"AI step failed: {e}", "tool_calls": [], "model": "n/a"}
-            st.markdown(r.get("answer", ""))
-            tcs = r.get("tool_calls") or []
-            with st.expander(f"{len(tcs)} tool calls · {r.get('model', '')}"):
-                for tc in tcs:
-                    st.json(tc, expanded=False)
-        st.session_state.chat.append({"role": "assistant", "content": r.get("answer", ""),
-                                      "tool_calls": tcs, "model": r.get("model", "")})
+            show(turn) if turn["role"] == "assistant" else st.markdown(turn["content"])
+    typed = st.chat_input("Ask about a wallet, an alert or the Bybit case")
+    q = typed or picked
+    if not q:
+        return
+    st.session_state.chat.append({"role": "user", "content": q})
+    with st.chat_message("user"):
+        st.markdown(q)
+    with st.chat_message("assistant"):
+        rec = recorded.get(q) if (use_rec and not typed) else None
+        if rec:
+            r = dict(rec, tag=f"recorded run, {str(rec.get('ran_at', ''))[:16]} UTC")
+        else:
+            t0 = dt.datetime.now()
+            with st.status("Model is choosing a MongoDB tool…", expanded=True) as status:
+                def on_event(kind: str, payload: dict) -> None:
+                    secs = (dt.datetime.now() - t0).total_seconds()
+                    if kind == "tool_call":
+                        status.update(label=f"Calling {payload.get('name')} ({secs:.0f} s)")
+                        st.write(f"{secs:.0f} s · tool call `{payload.get('name')}` "
+                                 f"`{str(payload.get('arguments'))[:160]}`")
+                    elif kind == "tool_result":
+                        status.update(label=f"Writing the answer from the tool result ({secs:.0f} s)")
+                        st.write(f"{secs:.0f} s · result received")
+                try:
+                    r = ask(q, on_event=on_event)
+                except Exception as e:  # noqa: BLE001
+                    r = {"answer": f"AI step failed: {e}", "tool_calls": [], "model": "n/a"}
+                status.update(label=f"Answered in {(dt.datetime.now() - t0).total_seconds():.0f} s",
+                              state="complete", expanded=False)
+            r["tag"] = "live run"
+        turn = {"role": "assistant", "content": r.get("answer", ""), "tool_calls": r.get("tool_calls") or [],
+                "model": r.get("model", ""), "seconds": r.get("seconds"), "tag": r.get("tag", "")}
+        show(turn)
+    st.session_state.chat.append(turn)
 
 
 # ================================================================ Validation
@@ -369,8 +478,7 @@ def page_validation() -> None:
 _PAGES = [(page_live, "Live feed", ":material/notifications_active:", "live"),
           (page_replay, "Incident replay", ":material/timeline:", "replay"),
           (page_graph, "Graph", ":material/hub:", "graph"),
-          (page_ask, "Ask the analyst", ":material/forum:", "ask"),
-          (page_validation, "Validation", ":material/fact_check:", "validation")]
+          (page_ask, "Ask the analyst", ":material/forum:", "ask")]
 _default = os.environ.get("FTM_DEFAULT_PAGE", "live")  # used by the headless smoke test
 pages = [st.Page(f, title=t, icon=i, url_path=u, default=(u == _default)) for f, t, i, u in _PAGES]
 with st.sidebar:

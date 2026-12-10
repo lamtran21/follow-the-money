@@ -16,3 +16,9 @@ slides/build/node_modules/
 Neo4j-*.txt
 *credentials*.txt
 infra/.watchdog_state.json
+
+# Local tooling, recordings and submission build
+.claude/
+*.mp4
+submission/
+~$*

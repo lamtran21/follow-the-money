@@ -2,6 +2,7 @@
 from __future__ import annotations
 
 import json
+import re
 import os
 import sys
 from pathlib import Path
@@ -103,7 +104,7 @@ def hourly_fanout() -> pd.DataFrame:
 
 def results_files() -> list[Path]:
     d = ROOT / "queries" / "results"
-    return sorted(d.glob("*")) if d.exists() else []
+    return sorted(p for p in d.glob("*") if p.is_file()) if d.exists() else []
 
 
 def read_json(p: Path):
@@ -159,3 +160,43 @@ def parquet_paths(address: str, limit: int = 40) -> pd.DataFrame:
     out = p[p.from_address == address].sort_values("eth_eq", ascending=False).head(15)
     parts = [one.sort_values("eth_eq", ascending=False).head(limit), keep_mid, two, out]
     return pd.concat(parts).drop_duplicates(["from_address", "to_address"])
+
+
+# ---------------------------------------------------------------- live heartbeat
+_BLOCK_RE = re.compile(r"block (\d+) \[head\]: (\d+) txs -> (\d+) ETH \+ (\d+) token edges \(lag ([\d.]+)s\)")
+
+
+def listener_status(path: Path | None = None) -> dict | None:
+    """Latest head block and the HEALTH counters from the live listener log (tail only)."""
+    p = path or ROOT / "data" / "stream" / "demo_listener.log"
+    if not p.exists():
+        return None
+    with p.open("rb") as f:
+        f.seek(0, 2)
+        f.seek(max(0, f.tell() - 16000))
+        lines = f.read().decode("utf-8", "replace").splitlines()
+    out: dict = {"log_mtime": p.stat().st_mtime}
+    for ln in reversed(lines):
+        if "block" not in out:
+            m = _BLOCK_RE.search(ln)
+            if m:
+                out["block"] = dict(number=int(m[1]), txs=int(m[2]), eth=int(m[3]), token=int(m[4]), lag_s=float(m[5]))
+        if "health" not in out and "HEALTH " in ln:
+            try:
+                out["health"] = json.loads(ln.split("HEALTH ", 1)[1])
+            except Exception:  # noqa: BLE001
+                pass
+        if "block" in out and "health" in out:
+            break
+    return out
+
+
+def spark_batches(db, since) -> pd.DataFrame:
+    """Live Spark micro-batches (stream_metrics, query = archive) written since `since`."""
+    rows = list(db.stream_metrics.find({"source": "live", "query": "archive", "written_at": {"$gte": since}},
+                                       {"n_edges": 1, "written_at": 1}))
+    if not rows:
+        return pd.DataFrame(columns=["n_edges", "written_at"])
+    df = pd.DataFrame(rows)
+    df["written_at"] = pd.to_datetime(df.written_at, utc=True)
+    return df
